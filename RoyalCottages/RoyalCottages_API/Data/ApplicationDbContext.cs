@@ -14,17 +14,23 @@ namespace RoyalCottages_API.Data
         // Define DbSet properties for User entity
         public DbSet<User> Users { get; set; }
 
+        // Define DbSet properties for CottageImage entity
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
 
+        // Define DbSet properties for CottageImage entity
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
+
+        // Define DbSet properties for CottageAmenities entity
         public DbSet<CottageAmenities> CottageAmenities { get; set; }
 
         // Override OnModelCreating to configure the model and seed initial data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // Call the base method to ensure IdentityDbContext configurations are applied
             base.OnModelCreating(modelBuilder);
 
+            // Seed initial data for the Cottage entity
             modelBuilder.Entity<Cottage>().HasData(
-
 
             new Cottage
             {

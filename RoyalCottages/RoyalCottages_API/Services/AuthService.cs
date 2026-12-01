@@ -82,19 +82,33 @@ namespace RoyalCottages_API.Services
                 // Generate a JWT token for the authenticated user
                 var token = await _tokenService.GenerateJwtTokenAsync(user);
 
-                // Retrieve the roles of the user
-                var roles = await _userManager.GetRolesAsync(user);
+                // Read the JWT token to extract its claims
+                var tokenHandler = new JwtSecurityTokenHandler();
 
-                // Create a TokenDTO to return the generated token
+                // Read the JWT token to extract its claims
+                var jwtToken = tokenHandler.ReadJwtToken(token);
+
+                // Extract the JWT token ID (JTI) claim from the token
+                var jwtTokenId = jwtToken.Claims.FirstOrDefault(u => u.Type == JwtRegisteredClaimNames.Jti)?.Value;
+
+                // Generate a refresh token for the authenticated user
+                var newRefreshToken = await _tokenService.GenerateRefreshJwtTokenAsync();
+
+                // Set the refresh token expiry time (10 minutes from now)
+                var refreshTokenExpiry = DateTime.UtcNow.AddMinutes(10);
+
+                // Save the refresh token in the database for the authenticated user
+                await _tokenService.SaveRefreshTokenAsync(user.Id, jwtTokenId, newRefreshToken, refreshTokenExpiry);
+
+                // Create a TokenDTO object to return the access token and refresh token
                 TokenDTO tokenDTO =  new TokenDTO
                 {
-                    //// Map the ApplicationUser to UserDTO and include the generated token
-                    //UserDTO = _mapper.Map<UserDTO>(user),
-                    AccessToken = token
+                    AccessToken = token,
+                    RefreshToken = newRefreshToken,
+                    ExpiresAt = jwtToken.ValidTo
                 };
 
-                //// Set the user's role in the response, defaulting to "Customer" if no roles are found
-                //loginResponseDTO.UserDTO.Role = roles.FirstOrDefault()??"Customer";
+                
 
                 return tokenDTO;
             }
@@ -163,6 +177,9 @@ namespace RoyalCottages_API.Services
                 throw new InvalidOperationException($"Error occurred while registering user: {ex.Message}");
             }
         }
+
+
+
 
     }
 }

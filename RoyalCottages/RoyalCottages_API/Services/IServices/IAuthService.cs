@@ -13,5 +13,8 @@ namespace RoyalCottages_API.Services.IServices
         // Endpoint to check if an email already exists
         Task<bool> EmailExistsAsync(string email);
 
+        // Endpoint to refresh access token using a refresh token
+        Task<TokenDTO?> RefreshAccessTokenAsync(RefreshTokenRequestDTO refreshTokenRequestDTO);
+
     }
 }

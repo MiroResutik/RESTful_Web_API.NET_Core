@@ -2,169 +2,533 @@
 @model IEnumerable<CottageDTO>
 
 @{
-    ViewData["Title"] = "Luxury Cottage List";
+    ViewData["Title"] = "Cottage Management";
 
     var cottages = Model?.ToList() ?? new List<CottageDTO>();
 
+    // Summary statistics - all cottages
     var totalCottages = cottages.Count;
     var startingRate = totalCottages > 0 ? cottages.Min(c => c.Rate) : 0;
     var maxOccupancy = totalCottages > 0 ? cottages.Max(c => c.Occupancy) : 0;
     var totalSqMeters = cottages.Sum(c => c.SqMeters);
+
+    // Pagination settings
+    const int pageSize = 10;
+
+    var requestedPage = 1;
+    int.TryParse(Context.Request.Query["page"], out requestedPage);
+
+    var totalPages = (int)Math.Ceiling(totalCottages / (double)pageSize);
+
+    var currentPage = totalPages > 0
+        ? Math.Clamp(requestedPage, 1, totalPages)
+        : 1;
+
+    var pagedCottages = cottages
+        .Skip((currentPage - 1) * pageSize)
+        .Take(pageSize)
+        .ToList();
+
+    // Pagination display - maximum 5 numbered links
+    var startPage = Math.Max(1, currentPage - 2);
+    var endPage = Math.Min(totalPages, startPage + 4);
+
+    startPage = Math.Max(1, endPage - 4);
+
+    var firstItem = totalCottages > 0
+        ? (currentPage - 1) * pageSize + 1
+        : 0;
+
+    var lastItem = Math.Min(currentPage * pageSize, totalCottages);
 }
 
-<div class="container my-4">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="mb-1">Cottage Management</h2>
-            <p class="text-muted mb-0">Manage your cottage listings</p>
-        </div>
-        <a asp-area=""
-           asp-controller="Cottage"
-           asp-action="Create" class="btn btn-success">
-            <i class="bi bi-plus-circle me-2"></i>Add New Cottage
-        </a>
-    </div>
+<div class="rc-admin-page">
 
-    <!-- Messages -->
-    @if (TempData["success"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle me-2"></i>@TempData["success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-    @if (TempData["error"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["error"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-    @if (Model == null || !Model.Any())
-    {
-        <div class="alert alert-info text-center">
-            <i class="bi bi-info-circle fs-1 d-block mb-3"></i>
-            <h5>No Cottages Available</h5>
-            <p class="mb-3">Get started by creating your first cottage.</p>
-            <a href="#" class="btn btn-primary">
-                <i class="bi bi-plus-circle me-2"></i>Create Cottage
+    <div class="container-fluid px-lg-5 py-4">
+
+        <!-- PAGE HEADER -->
+        <div class="rc-admin-header mb-4">
+
+            <div class="rc-admin-header-content">
+
+                <div class="rc-admin-icon">
+                    <i class="bi bi-houses-fill"></i>
+                </div>
+
+                <div>
+                    <span class="rc-admin-eyebrow">
+                        ROYAL COTTAGE ADMINISTRATION
+                    </span>
+
+                    <h1>Cottage Management</h1>
+
+                    <p>
+                        Manage your cottage listings, details and availability.
+                    </p>
+                </div>
+
+            </div>
+
+            <a asp-area=""
+               asp-controller="Cottage"
+               asp-action="Create"
+               class="rc-admin-add-btn">
+
+                <i class="bi bi-plus-circle me-2"></i>
+                Add New Cottage
+
             </a>
-        </div>
-    }
-    else
-    {
 
-        <!-- Cottage Table -->
-        <div class="card">
-            <div class="card-body p-0">
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        @if (TempData["success"] != null)
+        {
+            <div class="alert rc-admin-alert-success alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-check-circle-fill me-2"></i>
+                @TempData["success"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        }
+
+        @if (TempData["error"] != null)
+        {
+            <div class="alert rc-admin-alert-error alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                @TempData["error"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        }
+
+        <!-- SUMMARY CARDS -->
+        <div class="row g-3 mb-4">
+
+            <!-- TOTAL COTTAGES -->
+            <div class="col-xl-3 col-md-6">
+
+                <div class="rc-admin-stat-card">
+
+                    <div class="rc-admin-stat-icon rc-stat-blue">
+                        <i class="bi bi-houses-fill"></i>
+                    </div>
+
+                    <div>
+                        <span class="rc-admin-stat-label">
+                            Total Cottages
+                        </span>
+
+                        <h3>@totalCottages</h3>
+
+                        <small>Registered properties</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- STARTING RATE -->
+            <div class="col-xl-3 col-md-6">
+
+                <div class="rc-admin-stat-card">
+
+                    <div class="rc-admin-stat-icon rc-stat-teal">
+                        <i class="bi bi-currency-pound"></i>
+                    </div>
+
+                    <div>
+                        <span class="rc-admin-stat-label">
+                            Starting Rate
+                        </span>
+
+                        <h3>£@startingRate.ToString("N0")</h3>
+
+                        <small>Lowest cottage rate</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- MAX OCCUPANCY -->
+            <div class="col-xl-3 col-md-6">
+
+                <div class="rc-admin-stat-card">
+
+                    <div class="rc-admin-stat-icon rc-stat-purple">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <div>
+                        <span class="rc-admin-stat-label">
+                            Max Occupancy
+                        </span>
+
+                        <h3>@maxOccupancy</h3>
+
+                        <small>Guests per cottage</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- TOTAL SPACE -->
+            <div class="col-xl-3 col-md-6">
+
+                <div class="rc-admin-stat-card">
+
+                    <div class="rc-admin-stat-icon rc-stat-orange">
+                        <i class="bi bi-rulers"></i>
+                    </div>
+
+                    <div>
+                        <span class="rc-admin-stat-label">
+                            Total Space
+                        </span>
+
+                        <h3>@totalSqMeters.ToString("N0")</h3>
+
+                        <small>Square metres</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COTTAGE LIST -->
+        <div class="rc-admin-list-card">
+
+            <!-- LIST HEADER -->
+            <div class="rc-admin-list-header">
+
+                <div>
+                    <h4>
+                        <i class="bi bi-list-ul me-2"></i>
+                        Cottage Listings
+                    </h4>
+
+                    <p>
+                        View and manage all registered cottages.
+                    </p>
+                </div>
+
+                <span class="rc-admin-count">
+                    @totalCottages @(totalCottages == 1 ? "Cottage" : "Cottages")
+                </span>
+
+            </div>
+
+            @if (!cottages.Any())
+            {
+                <!-- EMPTY STATE -->
+                <div class="rc-admin-empty-state">
+
+                    <div class="rc-admin-empty-icon">
+                        <i class="bi bi-house-add"></i>
+                    </div>
+
+                    <h4>No Cottages Available</h4>
+
+                    <p>
+                        You haven't added any cottages yet.
+                        Start by creating your first cottage listing.
+                    </p>
+
+                    <a asp-area=""
+                       asp-controller="Cottage"
+                       asp-action="Create"
+                       class="rc-admin-add-btn">
+
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Create Your First Cottage
+
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <!-- COTTAGE TABLE -->
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="table-light">
+
+                    <table class="table rc-admin-table align-middle mb-0">
+
+                        <thead>
                             <tr>
-                                <th>Image</th>
-                                <th>Name</th>
+                                <th class="rc-image-column">Image</th>
+                                <th>Cottage</th>
                                 <th>Details</th>
                                 <th>Rate</th>
                                 <th>Occupancy</th>
-                                <th>SqMeter</th>
+                                <th>Size</th>
                                 <th class="text-center">Actions</th>
                             </tr>
                         </thead>
+
                         <tbody>
-                            @foreach (var cottage in cottages)
+
+                            @foreach (var cottage in pagedCottages)
                             {
                                 <tr>
+
+                                    <!-- IMAGE -->
                                     <td>
+
                                         @if (!string.IsNullOrWhiteSpace(cottage.ImageUrl))
                                         {
-                                            <img src="@cottage.ImageUrl" alt="@cottage.Name" class="rounded" style="width: 60px; height: 45px; object-fit: cover;">
+                                            <img src="@SD.GetImageUrl(cottage.ImageUrl)"
+                                                 alt="@cottage.Name"
+                                                 class="rc-admin-cottage-image" />
                                         }
                                         else
                                         {
-                                            <div class="bg-secondary rounded d-flex align-items-center justify-content-center text-white"
-                                                 style="width: 60px; height: 45px;">
+                                            <div class="rc-admin-image-placeholder">
                                                 <i class="bi bi-image"></i>
                                             </div>
                                         }
-                                    </td>
-                                    <td class="align-middle">
-                                        <strong>@cottage.Name</strong>
-                                    </td>
-                                    <td class="align-middle">
-                                        <small class="text-muted">
-                                            @if (string.IsNullOrEmpty(cottage.Details))
-                                            {
-                                                <span class="fst-italic">No Details</span>
-                                            }
-                                            else
-                                            {
-                                                @(cottage.Details.Length > 50 ? cottage.Details.Substring(0, 50) + "..." : cottage.Details)
-                                            }
-                                        </small>
-                                    </td>
-                                    <td class="align-middle">
-                                        <span class="badge bg-success">£@cottage.Rate.ToString("N0")</span>
-                                    </td>
-                                    <td class="align-middle">
-                                        <i class="bi bi-people me-1"></i>@cottage.Occupancy
-                                    </td>
-                                    <td class="align-middle">
-                                        <i class="bi bi-rulers me-1"></i>@cottage.SqMeters
-                                    </td>
-                                    <td class="align-middle text-center">
-                                        <div class="btn-group btn-group-sm">
 
-                                            <a asp-action="Edit" asp-route-id="@cottage.Id"
-                                               class="btn btn-outline-warning" title="Edit">
-                                                <i class="bi bi-pencil"></i>
-                                            </a>
-                                            <a asp-action="Delete" asp-route-id="@cottage.Id"
-                                               class="btn btn-outline-danger" title="Delete">
-                                                <i class="bi bi-trash"></i>
-                                            </a>
-                                        </div>
                                     </td>
+
+                                    <!-- NAME -->
+                                    <td>
+
+                                        <div class="rc-admin-cottage-name">
+                                            @cottage.Name
+                                        </div>
+
+                                        <small class="rc-admin-cottage-id">
+                                            ID: #@cottage.Id
+                                        </small>
+
+                                    </td>
+
+                                    <!-- DETAILS -->
+                                    <td>
+
+                                        @if (string.IsNullOrWhiteSpace(cottage.Details))
+                                        {
+                                            <span class="rc-admin-no-details">
+                                                No details available
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="rc-admin-details">
+                                                @(cottage.Details.Length > 65
+                                                    ? cottage.Details.Substring(0, 65) + "..."
+                                                    : cottage.Details)
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <!-- RATE -->
+                                    <td>
+
+                                        <span class="rc-admin-price">
+                                            £@cottage.Rate.ToString("N0")
+                                        </span>
+
+                                    </td>
+
+                                    <!-- OCCUPANCY -->
+                                    <td>
+
+                                        <span class="rc-admin-feature">
+                                            <i class="bi bi-people-fill"></i>
+                                            @cottage.Occupancy
+                                        </span>
+
+                                    </td>
+
+                                    <!-- SIZE -->
+                                    <td>
+
+                                        <span class="rc-admin-feature">
+                                            <i class="bi bi-rulers"></i>
+                                            @cottage.SqMeters m²
+                                        </span>
+
+                                    </td>
+
+                                    <!-- ACTIONS -->
+                                    <td class="text-center">
+
+                                        <div class="rc-admin-actions">
+
+                                            <a asp-area=""
+                                               asp-controller="Cottage"
+                                               asp-action="Edit"
+                                               asp-route-id="@cottage.Id"
+                                               class="rc-admin-action-edit"
+                                               title="Edit Cottage"
+                                               aria-label="Edit @cottage.Name">
+
+                                                <i class="bi bi-pencil-square"></i>
+
+                                            </a>
+
+                                            <a asp-area=""
+                                               asp-controller="Cottage"
+                                               asp-action="Delete"
+                                               asp-route-id="@cottage.Id"
+                                               class="rc-admin-action-delete"
+                                               title="Delete Cottage"
+                                               aria-label="Delete @cottage.Name">
+
+                                                <i class="bi bi-trash3"></i>
+
+                                            </a>
+
+                                        </div>
+
+                                    </td>
+
                                 </tr>
                             }
+
                         </tbody>
+
                     </table>
+
                 </div>
-            </div>
-        </div>
-    }
-    <!-- Summary -->
-    <div class="row mt-4">
-        <div class="col-md-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h5 class="text-primary">Count</h5>
-                    <small class="text-muted">@totalCottages</small>
+
+                <!-- TABLE FOOTER AND PAGINATION -->
+                <div class="rc-admin-list-footer">
+
+                    <div class="rc-admin-pagination-info">
+
+                        <i class="bi bi-info-circle me-1"></i>
+
+                        Showing <strong>@firstItem–@lastItem</strong>
+                        of <strong>@totalCottages</strong> cottages
+
+                    </div>
+
+                    @if (totalPages > 1)
+                    {
+                        <nav aria-label="Cottage pagination">
+
+                            <ul class="pagination rc-admin-pagination mb-0">
+
+                                <!-- PREVIOUS -->
+                                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@(currentPage - 1)"
+                                       aria-label="Previous">
+
+                                        <i class="bi bi-chevron-left"></i>
+
+                                    </a>
+
+                                </li>
+
+                                <!-- FIRST PAGE -->
+                                @if (startPage > 1)
+                                {
+                                    <li class="page-item">
+
+                                        <a class="page-link"
+                                           asp-action="Index"
+                                           asp-route-page="1">
+                                            1
+                                        </a>
+
+                                    </li>
+
+                                    @if (startPage > 2)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                }
+
+                                <!-- NUMBERED PAGES -->
+                                @for (var pageNumber = startPage;
+                                      pageNumber <= endPage;
+                                      pageNumber++)
+                                {
+                                    <li class="page-item @(pageNumber == currentPage ? "active" : "")">
+
+                                        <a class="page-link"
+                                           asp-action="Index"
+                                           asp-route-page="@pageNumber">
+
+                                            @pageNumber
+
+                                        </a>
+
+                                    </li>
+                                }
+
+                                <!-- LAST PAGE -->
+                                @if (endPage < totalPages)
+                                {
+                                    @if (endPage < totalPages - 1)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+
+                                    <li class="page-item">
+
+                                        <a class="page-link"
+                                           asp-action="Index"
+                                           asp-route-page="@totalPages">
+
+                                            @totalPages
+
+                                        </a>
+
+                                    </li>
+                                }
+
+                                <!-- NEXT -->
+                                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@(currentPage + 1)"
+                                       aria-label="Next">
+
+                                        <i class="bi bi-chevron-right"></i>
+
+                                    </a>
+
+                                </li>
+
+                            </ul>
+
+                        </nav>
+                    }
+
                 </div>
-            </div>
+            }
+
         </div>
-        <div class="col-md-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h5 class="text-success">Starting Price</h5>
-                    <small class="text-muted">£ @startingRate</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h5 class="text-info">Total SqMeter</h5>
-                    <small class="text-muted">@totalSqMeters</small>
-                </div>
-            </div>
-        </div>
+
     </div>
 
 </div>
-
-<style>
-    .object-fit-cover {
-        object-fit: cover;
-    }
-</style>

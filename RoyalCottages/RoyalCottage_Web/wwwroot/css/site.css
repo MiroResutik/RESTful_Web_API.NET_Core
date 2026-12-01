@@ -1830,75 +1830,81 @@ body {
    ========================================================= */
 
 
-/* =========================================================
+
+/* =========================================
    ROYAL COTTAGE - EDIT COTTAGE PAGE
-   ========================================================= */
+========================================= */
 
 .rc-edit-page {
-    min-height: 100vh;
-    background: #f8fafc;
-    color: #334155;
+    max-width: 1100px;
+    margin: 30px auto 45px;
+    padding: 0 15px;
+    color: var(--cottage-text, #334155);
 }
 
-/* PAGE HEADER */
-
+/* Header */
 .rc-edit-header {
-    padding: 27px 30px;
-    border-radius: 15px;
-    background: linear-gradient(120deg, #172554, #1e3a8a, #2563eb);
-    color: #fff;
-    box-shadow: 0 8px 24px rgba(23, 37, 84, 0.14);
-}
-
-.rc-edit-header-content {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 20px;
+    margin-bottom: 25px;
 }
 
-.rc-edit-icon {
+.rc-edit-header-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 60px;
-    height: 60px;
+    width: 55px;
+    height: 55px;
     flex-shrink: 0;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.14);
-    color: #5eead4;
-    font-size: 1.8rem;
-}
-
-.rc-edit-eyebrow {
-    display: block;
-    margin-bottom: 5px;
-    color: #5eead4;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 1.7px;
-}
-
-.rc-edit-header h1 {
-    margin: 0;
+    background: linear-gradient(135deg, #172554, #2563eb);
     color: #fff;
-    font-size: 1.75rem;
-    font-weight: 700;
+    font-size: 1.5rem;
+    box-shadow: 0 5px 12px rgba(37, 99, 235, 0.2);
+}
+
+.rc-edit-header h2 {
+    margin: 0;
+    color: var(--cottage-dark, #172554);
+    font-size: 1.7rem;
+    font-weight: 800;
 }
 
 .rc-edit-header p {
-    margin: 6px 0 0;
-    color: #dbeafe;
+    margin: 5px 0 0;
+    color: var(--cottage-muted, #64748b);
     font-size: 0.9rem;
 }
 
-/* FORM CARD */
+.rc-edit-back-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border: 1px solid #dbe3ef;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--cottage-secondary, #1e3a8a);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
 
+    .rc-edit-back-btn:hover {
+        border-color: var(--cottage-blue, #2563eb);
+        background: #eff6ff;
+        color: var(--cottage-blue, #2563eb);
+    }
+
+/* Main Card */
 .rc-edit-card {
     overflow: hidden;
     border: 1px solid #e2e8f0;
-    border-radius: 14px;
+    border-radius: 15px;
     background: #fff;
-    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
 }
 
 .rc-edit-card-header {
@@ -1907,34 +1913,26 @@ body {
     justify-content: space-between;
     gap: 15px;
     padding: 22px 28px;
-    border-bottom: 1px solid #e2e8f0;
-    background: #fff;
+    background: linear-gradient(120deg, #172554, #1e3a8a, #2563eb);
+    color: #fff;
 }
 
-    .rc-edit-card-header h4 {
-        margin: 0;
-        color: #172554;
-        font-size: 1.08rem;
-        font-weight: 700;
+    .rc-edit-card-header h5 {
+        margin: 0 0 5px;
+        font-size: 1.05rem;
+        font-weight: 800;
     }
 
-        .rc-edit-card-header h4 i {
-            color: #14b8a6;
-        }
-
-    .rc-edit-card-header p {
-        margin: 6px 0 0;
-        color: #64748b;
-        font-size: 0.82rem;
+    .rc-edit-card-header span {
+        font-size: 0.8rem;
     }
 
-.rc-edit-badge {
-    padding: 7px 13px;
+.rc-edit-status {
+    padding: 6px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 20px;
-    background: #eff6ff;
-    color: #2563eb;
-    font-size: 0.78rem;
-    font-weight: 700;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
     white-space: nowrap;
 }
 
@@ -1942,153 +1940,289 @@ body {
     padding: 30px;
 }
 
-/* FORM LABELS */
+/* Section Titles */
+.rc-edit-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: var(--cottage-dark, #172554);
+    font-size: 1rem;
+    font-weight: 800;
+}
 
+    .rc-edit-section-title i {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: #e0f2fe;
+        color: var(--cottage-blue, #2563eb);
+    }
+
+/* Form Fields */
 .rc-edit-label {
     display: block;
-    margin-bottom: 9px;
+    margin-bottom: 8px;
     color: #334155;
     font-size: 0.88rem;
     font-weight: 700;
 }
 
-/* FORM INPUTS */
-
-.rc-edit-input-group {
-    display: flex;
-    align-items: center;
+.rc-edit-input {
+    min-height: 45px;
+    border: 1px solid #dbe3ef;
+    border-radius: 8px;
+    background: #fff;
+    color: #1e293b;
+    font-size: 0.9rem;
+    box-shadow: none;
+    transition: all 0.2s ease;
 }
 
-    .rc-edit-input-group > i {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 46px;
-        min-height: 44px;
-        border: 1px solid #cbd5e1;
-        border-right: 0;
-        border-radius: 8px 0 0 8px;
-        background: #f8fafc;
-        color: #64748b;
-    }
-
-    .rc-edit-input-group .form-control {
-        min-height: 44px;
-        border: 1px solid #cbd5e1;
-        border-radius: 0 8px 8px 0;
-        color: #334155;
-        font-size: 0.9rem;
-        box-shadow: none;
-    }
-
-    .rc-edit-input-group > .form-control:first-child {
-        border-radius: 8px;
-    }
-
-    .rc-edit-input-group .form-control:focus {
-        border-color: #14b8a6;
+    .rc-edit-input:focus {
+        border-color: var(--cottage-teal, #14b8a6);
         box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
     }
 
-    .rc-edit-input-group .input-group-text {
-        min-height: 44px;
-        border: 1px solid #cbd5e1;
-        background: #f8fafc;
-        color: #0f766e;
-        font-weight: 700;
-    }
-
-        .rc-edit-input-group .input-group-text:first-child {
-            border-radius: 8px 0 0 8px;
-        }
-
-        .rc-edit-input-group .input-group-text:last-child {
-            border-radius: 0 8px 8px 0;
-        }
-
-        .rc-edit-input-group .input-group-text + .form-control {
-            border-radius: 0 8px 8px 0;
-        }
-
-.rc-edit-textarea {
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    color: #334155;
-    font-size: 0.9rem;
+textarea.rc-edit-input {
+    min-height: 115px;
     resize: vertical;
+}
+
+.rc-edit-input-group .input-group-text {
+    border-color: #dbe3ef;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+}
+
+.rc-edit-input-group .form-control {
+    min-height: 45px;
+    border-color: #dbe3ef;
     box-shadow: none;
 }
 
-    .rc-edit-textarea:focus {
-        border-color: #14b8a6;
+    .rc-edit-input-group .form-control:focus {
+        border-color: var(--cottage-teal, #14b8a6);
         box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+    }
+
+/* Current Image */
+.rc-edit-current-image-section {
+    margin-bottom: 25px;
+}
+
+.rc-edit-current-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #f8fafc;
+}
+
+    .rc-edit-current-image img {
+        display: block;
+        max-width: 100%;
+        max-height: 260px;
+        border-radius: 9px;
+        object-fit: cover;
+    }
+
+.rc-edit-no-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 130px;
+    padding: 20px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 11px;
+    background: #f8fafc;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+    .rc-edit-no-image i {
+        font-size: 2rem;
+        color: #94a3b8;
+    }
+
+/* Image Drop Zone */
+.rc-edit-drop-zone {
+    padding: 30px 20px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    text-align: center;
+    transition: all 0.25s ease;
+}
+
+    .rc-edit-drop-zone:hover,
+    .rc-edit-drop-zone.rc-edit-drag-over {
+        border-color: var(--cottage-teal, #14b8a6);
+        background: #f0fdfa;
+        box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.08);
+    }
+
+.rc-edit-upload-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 12px;
+    border-radius: 15px;
+    background: #e0f2fe;
+    color: var(--cottage-blue, #2563eb);
+    font-size: 1.9rem;
+}
+
+.rc-edit-drop-zone h6 {
+    margin-bottom: 6px;
+    color: #1e293b;
+    font-weight: 800;
+}
+
+.rc-edit-drop-zone p {
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.rc-edit-drop-zone small {
+    display: block;
+    margin-top: 13px;
+    color: #94a3b8;
+    font-size: 0.77rem;
+}
+
+.rc-edit-browse-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 17px;
+    border: 1px solid var(--cottage-teal, #14b8a6);
+    border-radius: 8px;
+    background: #fff;
+    color: #0f766e;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .rc-edit-browse-btn:hover {
+        background: var(--cottage-teal, #14b8a6);
+        color: #fff;
+    }
+
+/* Selected Replacement Image */
+.rc-edit-selected-file {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: 450px;
+    margin: 18px auto 0;
+    padding: 11px 15px;
+    border: 1px solid #99f6e4;
+    border-radius: 9px;
+    background: #f0fdfa;
+    color: #0f766e;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+    .rc-edit-selected-file > i {
+        font-size: 1.2rem;
+    }
+
+.rc-edit-remove-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 7px;
+    background: #fee2e2;
+    color: #b91c1c;
+    cursor: pointer;
+}
+
+    .rc-edit-remove-btn:hover {
+        background: #fecaca;
+    }
+
+/* Replacement Preview */
+.rc-edit-image-preview {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #fff;
+    text-align: center;
+}
+
+.rc-edit-preview-heading {
+    margin-bottom: 12px;
+    color: var(--cottage-dark, #172554);
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-align: left;
+}
+
+.rc-edit-image-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 280px;
+    margin: 0 auto;
+    border-radius: 9px;
+    object-fit: cover;
+}
+
+/* URL Divider */
+.rc-edit-or-divider {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 24px 0;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+    .rc-edit-or-divider::before,
+    .rc-edit-or-divider::after {
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+        content: "";
     }
 
 .rc-edit-help {
     display: block;
     margin-top: 7px;
     color: #94a3b8;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
 }
 
-/* IMAGE PREVIEW */
-
-.rc-edit-image-section {
-    padding: 18px;
-    border: 1px solid #e2e8f0;
-    border-radius: 11px;
-    background: #f8fafc;
-}
-
-.rc-edit-image-heading {
-    margin-bottom: 14px;
-    color: #172554;
-    font-size: 0.9rem;
-    font-weight: 700;
-}
-
-    .rc-edit-image-heading i {
-        color: #14b8a6;
-    }
-
-.rc-edit-image-preview {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 220px;
-    overflow: hidden;
-    border: 1px dashed #cbd5e1;
-    border-radius: 9px;
-    background: #fff;
-}
-
-    .rc-edit-image-preview img {
-        display: block;
-        width: 100%;
-        max-height: 320px;
-        object-fit: contain;
-    }
-
-.rc-edit-image-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 30px;
-    color: #94a3b8;
-    font-size: 0.85rem;
-}
-
-    .rc-edit-image-placeholder i {
-        font-size: 2.5rem;
-    }
-
-/* ACTION BUTTONS */
-
+/* Form Actions */
 .rc-edit-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
+    gap: 10px;
+    margin-top: 30px;
     padding-top: 22px;
     border-top: 1px solid #e2e8f0;
 }
@@ -2098,13 +2232,13 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
+    min-height: 43px;
     padding: 10px 20px;
     border-radius: 8px;
-    font-size: 0.88rem;
-    font-weight: 700;
+    font-size: 0.87rem;
+    font-weight: 800;
     text-decoration: none;
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
 }
 
 .rc-edit-cancel-btn {
@@ -2114,70 +2248,54 @@ body {
 }
 
     .rc-edit-cancel-btn:hover {
-        border-color: #94a3b8;
         background: #f1f5f9;
-        color: #172554;
+        color: #1e293b;
     }
 
 .rc-edit-submit-btn {
     border: none;
     background: linear-gradient(135deg, #0f766e, #14b8a6);
     color: #fff;
+    box-shadow: 0 4px 10px rgba(20, 184, 166, 0.2);
+    cursor: pointer;
 }
 
     .rc-edit-submit-btn:hover {
-        background: linear-gradient(135deg, #0d9488, #0f766e);
+        background: linear-gradient(135deg, #115e59, #0d9488);
         color: #fff;
         transform: translateY(-2px);
-        box-shadow: 0 5px 14px rgba(20, 184, 166, 0.25);
     }
 
-/* VALIDATION */
-
+/* Validation */
 .rc-edit-card .field-validation-error {
     display: block;
     margin-top: 5px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
 }
 
-.rc-edit-card .validation-summary-errors {
-    margin-bottom: 22px;
-    border-radius: 8px;
+.rc-edit-card .validation-summary-valid {
+    display: none;
 }
 
-/* RESPONSIVE */
-
-@media (max-width: 575.98px) {
+/* Responsive */
+@media (max-width: 767.98px) {
+    .rc-edit-page {
+        margin-top: 20px;
+    }
 
     .rc-edit-header {
-        padding: 20px;
-    }
-
-    .rc-edit-header-content {
         align-items: flex-start;
-        gap: 14px;
-    }
-
-    .rc-edit-icon {
-        width: 48px;
-        height: 48px;
-        font-size: 1.4rem;
-    }
-
-    .rc-edit-header h1 {
-        font-size: 1.35rem;
-    }
-
-    .rc-edit-eyebrow {
-        font-size: 0.6rem;
+        flex-direction: column;
     }
 
     .rc-edit-card-header {
-        padding: 18px;
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 20px;
     }
 
     .rc-edit-card-body {
-        padding: 20px;
+        padding: 22px 18px;
     }
 
     .rc-edit-actions {
@@ -2188,276 +2306,8 @@ body {
     .rc-edit-submit-btn {
         width: 100%;
     }
-
-    .rc-edit-image-preview {
-        min-height: 170px;
-    }
 }
 
-/* =========================================================
-   ROYAL COTTAGE - EDIT IMAGE UPLOAD
-   ========================================================= */
-
-.rc-edit-image-section {
-    padding: 20px;
-    border: 1px solid #e2e8f0;
-    border-radius: 11px;
-    background: #f8fafc;
-}
-
-.rc-edit-image-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-    .rc-edit-image-heading h5 {
-        margin: 0;
-        color: #172554;
-        font-size: 0.95rem;
-        font-weight: 700;
-    }
-
-        .rc-edit-image-heading h5 i {
-            color: #14b8a6;
-        }
-
-    .rc-edit-image-heading p {
-        margin: 6px 0 0;
-        color: #64748b;
-        font-size: 0.8rem;
-    }
-
-.rc-edit-image-badge {
-    padding: 6px 11px;
-    border-radius: 20px;
-    background: #e2e8f0;
-    color: #475569;
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-
-/* IMAGE PREVIEW */
-
-.rc-edit-image-preview {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 220px;
-    overflow: hidden;
-    border: 1px dashed #cbd5e1;
-    border-radius: 9px;
-    background: #fff;
-}
-
-    .rc-edit-image-preview img {
-        display: block;
-        width: 100%;
-        max-height: 320px;
-        object-fit: contain;
-    }
-
-.rc-edit-image-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 30px;
-    color: #94a3b8;
-    font-size: 0.85rem;
-}
-
-    .rc-edit-image-placeholder i {
-        font-size: 2.5rem;
-    }
-
-.rc-edit-preview-caption {
-    margin-top: -5px;
-    margin-bottom: 16px;
-    color: #64748b;
-    font-size: 0.76rem;
-}
-
-/* UPLOAD AREA */
-
-.rc-edit-upload-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 175px;
-    padding: 22px 18px;
-    border: 2px dashed #94a3b8;
-    border-radius: 10px;
-    background: #fff;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.25s ease;
-}
-
-    .rc-edit-upload-area:hover,
-    .rc-edit-upload-active {
-        border-color: #14b8a6;
-        background: #f0fdfa;
-    }
-
-.rc-edit-upload-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 55px;
-    height: 55px;
-    border-radius: 50%;
-    background: #ccfbf1;
-    color: #0f766e;
-    font-size: 1.7rem;
-}
-
-.rc-edit-upload-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-    .rc-edit-upload-text strong {
-        color: #172554;
-        font-size: 0.88rem;
-    }
-
-    .rc-edit-upload-text span {
-        color: #64748b;
-        font-size: 0.8rem;
-    }
-
-.rc-edit-upload-area > small {
-    color: #94a3b8;
-    font-size: 0.72rem;
-}
-
-/* SELECTED FILE */
-
-.rc-edit-selected-file {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 12px;
-    padding: 13px;
-    border: 1px solid #99f6e4;
-    border-radius: 9px;
-    background: #f0fdfa;
-}
-
-.rc-edit-file-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    flex-shrink: 0;
-    border-radius: 8px;
-    background: #ccfbf1;
-    color: #0f766e;
-    font-size: 1.25rem;
-}
-
-.rc-edit-file-details {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    gap: 3px;
-}
-
-    .rc-edit-file-details strong {
-        overflow: hidden;
-        color: #172554;
-        font-size: 0.82rem;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .rc-edit-file-details span {
-        color: #64748b;
-        font-size: 0.74rem;
-    }
-
-.rc-edit-remove-image {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    border: none;
-    border-radius: 7px;
-    background: #fee2e2;
-    color: #dc2626;
-    font-size: 1.1rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-    .rc-edit-remove-image:hover {
-        background: #dc2626;
-        color: #fff;
-    }
-
-/* UPLOAD ERROR */
-
-.rc-edit-upload-error {
-    margin-top: 12px;
-    padding: 11px 13px;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 0.8rem;
-}
-
-/* OR DIVIDER */
-
-.rc-edit-image-divider {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin: 22px 0;
-    color: #94a3b8;
-    font-size: 0.7rem;
-    font-weight: 700;
-}
-
-    .rc-edit-image-divider::before,
-    .rc-edit-image-divider::after {
-        flex: 1;
-        height: 1px;
-        background: #e2e8f0;
-        content: "";
-    }
-
-/* RESPONSIVE */
-
-@media (max-width: 575.98px) {
-
-    .rc-edit-image-section {
-        padding: 15px;
-    }
-
-    .rc-edit-image-heading {
-        flex-direction: column;
-    }
-
-    .rc-edit-upload-area {
-        min-height: 160px;
-        padding: 18px 12px;
-    }
-
-    .rc-edit-image-preview {
-        min-height: 170px;
-    }
-}
 
 /* =========================================================
    ROYAL COTTAGE - EDIT COTTAGE PAGE       END

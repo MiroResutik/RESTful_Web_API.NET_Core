@@ -255,7 +255,7 @@
 
                             @if (!string.IsNullOrWhiteSpace(cottage.ImageUrl))
                             {
-                                <img src="@cottage.ImageUrl"
+                                <img src="@SD.GetImageUrl(cottage.ImageUrl)"
                                      alt="@cottage.Name"
                                      class="rc-cottage-image"
                                      loading="lazy" />

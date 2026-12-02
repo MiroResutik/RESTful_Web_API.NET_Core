@@ -15,5 +15,8 @@ namespace RoyalCottages_API.Services.IServices
 
         // Method to revoke a refresh token for a given user
         Task<bool> RevokeRefreshTokenAsync(string refreshTokenId);
+
+        // Method to validate a refresh token and check its validity, user ID, token family ID, and whether it has been reused
+        Task<(bool IsValid, string? UserId, string? TokenFamilyId, bool TokenReused)> ValidateRefreshTokenAsync(string refreshToken);
     }
 }

@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using RoyalCottages_API.Data;
 using RoyalCottages_API.Models;
 using RoyalCottages_API.Services.IServices;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace RoyalCottages_API.Services
@@ -50,8 +52,10 @@ namespace RoyalCottages_API.Services
                     new Claim(ClaimTypes.Email, user.Email),
                     new Claim(ClaimTypes.Name, user.Name),
                     new Claim(ClaimTypes.Role, roles.FirstOrDefault()),
+                    new Claim(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString())
                 }),
-                Expires = DateTime.UtcNow.AddDays(7),
+                // Set the expiration time for the token (5 minutes from now)
+                Expires = DateTime.UtcNow.AddMinutes(5),
                 // Set the signing credentials using the secret key and HMAC SHA256 algorithm
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
             };
@@ -63,5 +67,34 @@ namespace RoyalCottages_API.Services
             // Return the serialized token as a string
             return tokenHandler.WriteToken(token);
         }
+
+        // Generate a refresh token for the specified user
+        public async Task<string> GenerateRefreshJwtTokenAsync()
+        {
+            // Generate a random byte array for the refresh token
+            var randomNumber = new byte[64];
+
+            // Use a cryptographic random number generator to fill the byte array
+            using var rng = RandomNumberGenerator.Create();
+
+            // Fill the byte array with random bytes
+            rng.GetBytes(randomNumber);
+
+            // Convert the random byte array to a Base64 string to use as the refresh token
+            var refreshToken = Convert.ToBase64String(randomNumber);
+
+            // Check if the generated refresh token already exists in the database
+            var exists = await _db.RefreshTokens.AnyAsync(u => u.RefreshTokenValue == refreshToken);
+
+            // If the refresh token already exists, recursively generate a new one
+            if (exists)
+            {
+                return await GenerateRefreshJwtTokenAsync();
+            }
+
+            return refreshToken;
+        }
+
+
     }
 }

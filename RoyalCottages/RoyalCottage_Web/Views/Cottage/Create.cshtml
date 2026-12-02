@@ -1,80 +1,504 @@
 ﻿@model RoyalCottage_DTO.CottageCreateDTO
 
-<div class="container my-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
+@{
+    ViewData["Title"] = "Create Cottage";
+}
 
-            <!-- Form Card -->
-            <div class="card">
-                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-                    <span class="fw-semibold h4">Create Cottage</span>
-                </div>
-                <div class="card-body">
-                    <form method="post">
+<div class="create-cottage-container">
 
-                        <!-- Cottage Name -->
-                        <div class="mb-3">
-                            <label asp-for="Name" class="form-label">
-                                Cottage Name <span class="text-danger">*</span>
-                            </label>
-                            <input asp-for="Name" class="form-control" placeholder="Enter cottage name" />
-                            <span asp-validation-for="Name" class="text-danger small"></span>
-                        </div>
-                        <!-- Details -->
-                        <div class="mb-3">
-                            <label asp-for="Details" class="form-label">Description</label>
-                            <textarea asp-for="Details" class="form-control" rows="4"
-                                      placeholder="Describe the cottage"></textarea>
-                            <span asp-validation-for="Details" class="text-danger small"></span>
-                        </div>
-                        <!-- Rate and Occupancy -->
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="Rate" class="form-label">
-                                    Nightly Rate <span class="text-danger">*</span>
-                                </label>
-                                <div class="input-group">
-                                    <span class="input-group-text">£</span>
-                                    <input asp-for="Rate" type="number" step="0.01" class="form-control" placeholder="0.00" />
-                                </div>
-                                <span asp-validation-for="Rate" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="Occupancy" class="form-label">Max Occupancy</label>
-                                <input asp-for="Occupancy" type="number" class="form-control" placeholder="Number of guests" />
-                                <span asp-validation-for="Occupancy" class="text-danger small"></span>
-                            </div>
-                        </div>
+    <!-- PAGE HEADER -->
+    <div class="create-cottage-header">
 
-                        <!-- SqMeters -->
-                        <div class="mb-3">
-                            <label asp-for="SqMeters" class="form-label">Square Meters</label>
-                            <input asp-for="SqMeters" type="number" class="form-control" placeholder="Area in SqMeters" />
-                            <span asp-validation-for="SqMeters" class="text-danger small"></span>
-                        </div>
-
-                        <!-- Image URL -->
-                        <div class="mb-4">
-                            <label asp-for="ImageUrl" class="form-label">Image URL</label>
-                            <input asp-for="ImageUrl" class="form-control" placeholder="https://example.com/image.jpg" />
-                            <span asp-validation-for="ImageUrl" class="text-danger small"></span>
-                        </div>
-
-                        <!-- Action Buttons -->
-                        <div class="d-flex gap-2 justify-content-end">
-                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-success">
-                                <i class="bi bi-check me-2"></i>Create Cottage
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+        <div class="header-icon">
+            <i class="bi bi-house-add-fill"></i>
         </div>
+
+        <span class="create-cottage-eyebrow">
+            ROYAL COTTAGE ADMINISTRATION
+        </span>
+
+        <h1>Create New Cottage</h1>
+
+        <p>Add a new property to your Royal Cottage collection.</p>
+
+        <div class="header-divider"></div>
+
     </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8 col-xl-7">
+
+            <div class="create-cottage-card">
+
+                <!-- CARD HEADER -->
+                <div class="card-heading">
+
+                    <div>
+                        <h4>
+                            <i class="bi bi-house-heart me-2"></i>
+                            Cottage Details
+                        </h4>
+
+                        <p>Enter the information for your new cottage below.</p>
+                    </div>
+
+                    <span class="heading-badge">
+                        <i class="bi bi-plus-circle me-1"></i>
+                        New Property
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <form asp-action="Create"
+                          method="post"
+                          enctype="multipart/form-data">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger small mb-3">
+                        </div>
+
+                        <!-- COTTAGE NAME -->
+                        <div class="mb-4">
+
+                            <label asp-for="Name" class="form-label">
+                                Cottage Name <span class="required">*</span>
+                            </label>
+
+                            <div class="input-icon-wrapper">
+
+                                <i class="bi bi-house input-icon"></i>
+
+                                <input asp-for="Name"
+                                       class="form-control"
+                                       placeholder="Enter cottage name" />
+
+                            </div>
+
+                            <span asp-validation-for="Name"
+                                  class="validation-message">
+                            </span>
+
+                        </div>
+
+                        <!-- DETAILS -->
+                        <div class="mb-4">
+
+                            <label asp-for="Details" class="form-label">
+                                Description
+                            </label>
+
+                            <textarea asp-for="Details"
+                                      class="form-control"
+                                      rows="4"
+                                      placeholder="Describe the cottage, its facilities and unique features"></textarea>
+
+                            <span asp-validation-for="Details"
+                                  class="validation-message">
+                            </span>
+
+                        </div>
+
+                        <!-- RATE AND OCCUPANCY -->
+                        <div class="row">
+
+                            <div class="col-md-6 mb-4">
+
+                                <label asp-for="Rate" class="form-label">
+                                    Nightly Rate <span class="required">*</span>
+                                </label>
+
+                                <div class="input-group cottage-input-group">
+
+                                    <span class="input-group-text">£</span>
+
+                                    <input asp-for="Rate"
+                                           type="number"
+                                           step="0.01"
+                                           min="0"
+                                           class="form-control"
+                                           placeholder="0.00" />
+
+                                </div>
+
+                                <span asp-validation-for="Rate"
+                                      class="validation-message">
+                                </span>
+
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+
+                                <label asp-for="Occupancy" class="form-label">
+                                    Maximum Occupancy
+                                </label>
+
+                                <div class="input-icon-wrapper">
+
+                                    <i class="bi bi-people input-icon"></i>
+
+                                    <input asp-for="Occupancy"
+                                           type="number"
+                                           min="1"
+                                           class="form-control"
+                                           placeholder="Number of guests" />
+
+                                </div>
+
+                                <span asp-validation-for="Occupancy"
+                                      class="validation-message">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- SQUARE METERS -->
+                        <div class="mb-4">
+
+                            <label asp-for="SqMeters" class="form-label">
+                                Property Size
+                            </label>
+
+                            <div class="input-icon-wrapper">
+
+                                <i class="bi bi-rulers input-icon"></i>
+
+                                <input asp-for="SqMeters"
+                                       type="number"
+                                       min="0"
+                                       class="form-control"
+                                       placeholder="Area in square metres" />
+
+                            </div>
+
+                            <span asp-validation-for="SqMeters"
+                                  class="validation-message">
+                            </span>
+
+                            <small class="form-hint">
+                                Enter the property size in m².
+                            </small>
+
+                        </div>
+
+                        <!-- IMAGE UPLOAD -->
+                        <div class="rc-create-image-section mb-4">
+
+                            <div class="rc-create-image-heading">
+
+                                <div>
+                                    <h5>
+                                        <i class="bi bi-cloud-arrow-up me-2"></i>
+                                        Cottage Image
+                                    </h5>
+
+                                    <p>
+                                        Upload an image from your computer or provide an image URL.
+                                    </p>
+                                </div>
+
+                                <span class="rc-create-optional-badge">
+                                    Optional
+                                </span>
+
+                            </div>
+
+                            <!-- FILE UPLOAD -->
+                            <label for="Image"
+                                   class="rc-create-upload-area"
+                                   id="uploadArea">
+
+                                <input type="file"
+                                       id="Image"
+                                       name="Image"
+                                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                       class="d-none" />
+
+                                <div class="rc-create-upload-icon">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                </div>
+
+                                <div class="rc-create-upload-text">
+                                    <strong>Click to upload an image</strong>
+                                    <span>or select a file from your computer</span>
+                                </div>
+
+                                <small>
+                                    JPG, JPEG, PNG or WebP · Maximum 5 MB
+                                </small>
+
+                            </label>
+
+                            <div id="selectedFile"
+                                 class="rc-create-selected-file d-none">
+
+                                <div class="rc-create-file-icon">
+                                    <i class="bi bi-file-earmark-image"></i>
+                                </div>
+
+                                <div class="rc-create-file-details">
+                                    <strong id="fileName">Image selected</strong>
+                                    <span id="fileSize"></span>
+                                </div>
+
+                                <button type="button"
+                                        id="removeImage"
+                                        class="rc-create-remove-image"
+                                        title="Remove selected image"
+                                        aria-label="Remove selected image">
+
+                                    <i class="bi bi-x-circle-fill"></i>
+
+                                </button>
+
+                            </div>
+
+                            <!-- IMAGE PREVIEW -->
+                            <div id="imagePreviewContainer"
+                                 class="rc-create-preview-container d-none">
+
+                                <div class="rc-create-preview-heading">
+                                    <i class="bi bi-eye me-2"></i>
+                                    Image Preview
+                                </div>
+
+                                <img id="imagePreview"
+                                     src=""
+                                     alt="Selected cottage preview" />
+
+                            </div>
+
+                            <div id="imageUploadError"
+                                 class="rc-create-upload-error d-none"
+                                 role="alert">
+                            </div>
+
+                            <div class="rc-create-image-divider">
+                                <span>OR</span>
+                            </div>
+
+                            <!-- IMAGE URL -->
+                            <label asp-for="ImageUrl" class="form-label">
+                                Image URL
+                            </label>
+
+                            <div class="input-icon-wrapper">
+
+                                <i class="bi bi-link-45deg input-icon"></i>
+
+                                <input asp-for="ImageUrl"
+                                       id="ImageUrl"
+                                       class="form-control"
+                                       placeholder="https://example.com/image.jpg" />
+
+                            </div>
+
+                            <span asp-validation-for="ImageUrl"
+                                  class="validation-message">
+                            </span>
+
+                            <small class="form-hint">
+                                You can use an existing image URL instead of uploading a file.
+                                An uploaded image takes priority.
+                            </small>
+
+                        </div>
+
+                        <!-- ACTION BUTTONS -->
+                        <div class="form-actions">
+
+                            <a asp-action="Index" class="btn btn-cancel">
+                                <i class="bi bi-x-circle me-2"></i>
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="btn btn-create">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Create Cottage
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- FOOTER NOTE -->
+            <div class="form-footer-note">
+
+                <i class="bi bi-info-circle me-1"></i>
+
+                Fields marked with
+                <span class="required">*</span>
+                are required.
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const imageInput = document.getElementById("Image");
+            const uploadArea = document.getElementById("uploadArea");
+            const selectedFile = document.getElementById("selectedFile");
+            const fileName = document.getElementById("fileName");
+            const fileSize = document.getElementById("fileSize");
+            const imagePreview = document.getElementById("imagePreview");
+            const previewContainer = document.getElementById("imagePreviewContainer");
+            const removeButton = document.getElementById("removeImage");
+            const uploadError = document.getElementById("imageUploadError");
+
+            const maxFileSize = 5 * 1024 * 1024;
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            let previewUrl = null;
+
+            function showError(message) {
+                uploadError.textContent = message;
+                uploadError.classList.remove("d-none");
+            }
+
+            function clearError() {
+                uploadError.textContent = "";
+                uploadError.classList.add("d-none");
+            }
+
+            function clearPreview() {
+
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                    previewUrl = null;
+                }
+
+                imageInput.value = "";
+
+                selectedFile.classList.add("d-none");
+                previewContainer.classList.add("d-none");
+
+                imagePreview.src = "";
+
+                uploadArea.classList.remove("d-none");
+
+                clearError();
+            }
+
+            function handleFile(file) {
+
+                clearError();
+
+                if (!file) {
+                    return;
+                }
+
+                if (!allowedTypes.includes(file.type)) {
+                    imageInput.value = "";
+                    showError("Please select a JPG, PNG or WebP image.");
+                    return;
+                }
+
+                if (file.size > maxFileSize) {
+                    imageInput.value = "";
+                    showError("The image must not exceed 5 MB.");
+                    return;
+                }
+
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                }
+
+                previewUrl = URL.createObjectURL(file);
+
+                fileName.textContent = file.name;
+                fileSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+
+                imagePreview.src = previewUrl;
+
+                uploadArea.classList.add("d-none");
+                selectedFile.classList.remove("d-none");
+                previewContainer.classList.remove("d-none");
+
+            }
+
+            imageInput.addEventListener("change", function () {
+                handleFile(this.files[0]);
+            });
+
+            removeButton.addEventListener("click", function () {
+                clearPreview();
+            });
+
+            // Drag and drop support
+            ["dragenter", "dragover"].forEach(eventName => {
+
+                uploadArea.addEventListener(eventName, function (event) {
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    uploadArea.classList.add("rc-create-upload-active");
+
+                });
+
+            });
+
+            ["dragleave", "drop"].forEach(eventName => {
+
+                uploadArea.addEventListener(eventName, function (event) {
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    uploadArea.classList.remove("rc-create-upload-active");
+
+                });
+
+            });
+
+            uploadArea.addEventListener("drop", function (event) {
+
+                const files = event.dataTransfer.files;
+
+                if (!files.length) {
+                    return;
+                }
+
+                imageInput.files = files;
+                handleFile(files[0]);
+
+            });
+
+            // Clean up preview URL
+            window.addEventListener("beforeunload", function () {
+
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                }
+
+            });
+
+        });
+    </script>
 }
+
 

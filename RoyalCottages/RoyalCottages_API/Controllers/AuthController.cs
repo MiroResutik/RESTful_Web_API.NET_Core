@@ -111,5 +111,49 @@ namespace RoyalCottages_API.Controllers
                 return StatusCode(500, errorResponse);
             }
         }
+
+        // POST: api/auth/refresh-token
+        [HttpPost("refresh-token")] // Route for the refresh token endpoint
+        [ProducesResponseType(typeof(ApiResponse<UserDTO>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<ApiResponse<UserDTO>>> RefreshAccessToken([FromBody] RefreshTokenRequestDTO refreshTokenRequestDTO)
+        {
+            // Wrap the registration logic in a try-catch block to handle exceptions
+            try
+            {
+                // Validate the refresh token request
+                if (refreshTokenRequestDTO == null || string.IsNullOrEmpty(refreshTokenRequestDTO.RefreshToken))
+                {
+                    return BadRequest(ApiResponse<object>.BadRequest("Invalid refresh token request - data is required"));
+                }
+                // Call the AuthService to refresh the access token using the provided refresh token
+                var tokenResponse = await _authService.RefreshAccessTokenAsync(refreshTokenRequestDTO);
+
+                // Check if the token response is null, indicating that the refresh token is invalid or expired
+                if (tokenResponse == null)
+                {
+                    // Return a 401 Unauthorized status code with an error message
+                    var errorResponse = ApiResponse<object>.Error(
+                                        401,
+                                        "Invalid or expired refresh token. If token reuse was detected, all your sessions have been terminated for security. Please login again.");
+                    return Unauthorized(errorResponse);
+                }
+                
+
+                // Authenticate the user and get the token
+                var response = ApiResponse<TokenDTO>.Ok(tokenResponse, "Access token refreshed successfully");
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                // Return a 500 status code and an error message
+                var errorResponse = ApiResponse<object>.Error(500, "An error occurred during token refresh", ex.Message);
+                return StatusCode(500, errorResponse);
+            }
+        }
+
     }
 }

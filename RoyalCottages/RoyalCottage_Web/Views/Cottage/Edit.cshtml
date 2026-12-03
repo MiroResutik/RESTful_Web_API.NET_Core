@@ -1,87 +1,396 @@
 ﻿@model RoyalCottage_DTO.CottageUpdateDTO
 
-<div class="container my-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
+@{
+    ViewData["Title"] = "Edit Cottage";
+    var currentImageUrl = Model.ImageUrl;
+}
 
-            <!-- Form Card -->
-            <div class="card">
-                <div class="card-header bg-warning text-white d-flex justify-content-between align-items-center">
-                    <span class="fw-semibold h4">Update Cottage</span>
+<div class="rc-edit-page">
+
+    <!-- Page Header -->
+    <div class="rc-edit-header">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rc-edit-header-icon">
+                <i class="bi bi-house-gear"></i>
+            </div>
+            <div>
+                <h2>Edit Cottage</h2>
+                <p>Update cottage information and manage its image.</p>
+            </div>
+        </div>
+
+        <a asp-action="Index" class="rc-edit-back-btn">
+            <i class="bi bi-arrow-left me-2"></i>Back to Cottages
+        </a>
+    </div>
+
+    <!-- Edit Form Card -->
+    <div class="rc-edit-card">
+
+        <div class="rc-edit-card-header">
+            <div>
+                <h5><i class="bi bi-pencil-square me-2"></i>Cottage Information</h5>
+                <span>Update the details below and save your changes.</span>
+            </div>
+            <span class="rc-edit-status">
+                <i class="bi bi-pencil me-1"></i>Editing
+            </span>
+        </div>
+
+        <div class="rc-edit-card-body">
+
+            <form asp-controller="Cottage"
+                  asp-action="Edit"
+                  method="post"
+                  enctype="multipart/form-data"
+                  id="editCottageForm">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ImageUrl" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"></div>
+
+                <!-- Basic Information -->
+                <div class="rc-edit-section-title">
+                    <i class="bi bi-house-door"></i>
+                    <span>Basic Information</span>
                 </div>
-                <div class="card-body">
-                    <form method="post">
 
-                        <!-- Cottage Name -->
-                        <div class="mb-3">
-                            <label asp-for="Name" class="form-label">
-                                Cottage Name <span class="text-danger">*</span>
-                            </label>
-                            <input asp-for="Name" class="form-control" placeholder="Enter cottage name" />
-                            <span asp-validation-for="Name" class="text-danger small"></span>
+                <div class="mb-4">
+                    <label asp-for="Name" class="rc-edit-label">
+                        Cottage Name <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="Name"
+                           class="form-control rc-edit-input"
+                           placeholder="Enter cottage name" />
+                    <span asp-validation-for="Name"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Details" class="rc-edit-label">
+                        Description
+                    </label>
+                    <textarea asp-for="Details"
+                              class="form-control rc-edit-input"
+                              rows="4"
+                              placeholder="Describe the cottage and its features..."></textarea>
+                    <span asp-validation-for="Details"
+                          class="text-danger small"></span>
+                </div>
+
+                <!-- Accommodation Details -->
+                <div class="rc-edit-section-title mt-4">
+                    <i class="bi bi-rulers"></i>
+                    <span>Accommodation Details</span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <label asp-for="Rate" class="rc-edit-label">
+                            Nightly Rate <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group rc-edit-input-group">
+                            <span class="input-group-text">£</span>
+                            <input asp-for="Rate"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   class="form-control rc-edit-input"
+                                   placeholder="0.00" />
                         </div>
-                        <!-- Details -->
-                        <div class="mb-3">
-                            <label asp-for="Details" class="form-label">Description</label>
-                            <textarea asp-for="Details" class="form-control" rows="4"
-                                      placeholder="Describe the cottage"></textarea>
-                            <span asp-validation-for="Details" class="text-danger small"></span>
+                        <span asp-validation-for="Rate"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label asp-for="Occupancy" class="rc-edit-label">
+                            Max Occupancy
+                        </label>
+                        <div class="input-group rc-edit-input-group">
+                            <input asp-for="Occupancy"
+                                   type="number"
+                                   min="1"
+                                   class="form-control rc-edit-input"
+                                   placeholder="Guests" />
+                            <span class="input-group-text">
+                                <i class="bi bi-people"></i>
+                            </span>
                         </div>
-                        <!-- Rate and Occupancy -->
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="Rate" class="form-label">
-                                    Nightly Rate <span class="text-danger">*</span>
-                                </label>
-                                <div class="input-group">
-                                    <span class="input-group-text">£</span>
-                                    <input asp-for="Rate" type="number" step="0.01" class="form-control" placeholder="0.00" />
-                                </div>
-                                <span asp-validation-for="Rate" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="Occupancy" class="form-label">Max Occupancy</label>
-                                <input asp-for="Occupancy" type="number" class="form-control" placeholder="Number of guests" />
-                                <span asp-validation-for="Occupancy" class="text-danger small"></span>
-                            </div>
+                        <span asp-validation-for="Occupancy"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label asp-for="SqMeters" class="rc-edit-label">
+                            Square Meters
+                        </label>
+                        <div class="input-group rc-edit-input-group">
+                            <input asp-for="SqMeters"
+                                   type="number"
+                                   min="1"
+                                   class="form-control rc-edit-input"
+                                   placeholder="Area" />
+                            <span class="input-group-text">m²</span>
+                        </div>
+                        <span asp-validation-for="SqMeters"
+                              class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Cottage Image -->
+                <div class="rc-edit-section-title mt-2">
+                    <i class="bi bi-image"></i>
+                    <span>Cottage Image</span>
+                </div>
+
+                <!-- Current Image -->
+                <div class="rc-edit-current-image-section">
+                    <label class="rc-edit-label">Current Cottage Image</label>
+
+                    <div id="currentImageContainer"
+                         class="rc-edit-current-image @(string.IsNullOrWhiteSpace(currentImageUrl) ? "d-none" : "")">
+
+                        <img id="currentImage"
+                             src="@SD.GetImageUrl(Model.ImageUrl)"
+                             alt="Current cottage image"
+                             onerror="this.style.display='none'; document.getElementById('noCurrentImage').classList.remove('d-none');" />
+
+                        <div id="noCurrentImage"
+                             class="rc-edit-no-image d-none">
+                            <i class="bi bi-image"></i>
+                            <span>Current image unavailable</span>
+                        </div>
+                    </div>
+
+                    <div id="noCurrentImagePlaceholder"
+                         class="rc-edit-no-image @(string.IsNullOrWhiteSpace(currentImageUrl) ? "" : "d-none")">
+                        <i class="bi bi-image"></i>
+                        <span>No cottage image currently available</span>
+                    </div>
+                </div>
+
+                <!-- Replacement Image Upload -->
+                <div class="mb-3">
+                    <label asp-for="Image" class="rc-edit-label">
+                        Upload Replacement Image
+                    </label>
+
+                    <div id="editDropZone" class="rc-edit-drop-zone">
+
+                        <div class="rc-edit-upload-icon">
+                            <i class="bi bi-cloud-arrow-up"></i>
                         </div>
 
-                        <!-- SqMeters -->
-                        <div class="mb-3">
-                            <label asp-for="SqMeters" class="form-label">Square Meters</label>
-                            <input asp-for="SqMeters" type="number" class="form-control" placeholder="Area in SqMeters" />
-                            <span asp-validation-for="SqMeters" class="text-danger small"></span>
-                        </div>
+                        <h6>Drag and drop your new image here</h6>
+                        <p>or browse your computer</p>
 
-                        <!-- Image URL -->
-                        <div class="mb-4">
-                            <label asp-for="ImageUrl" class="form-label">Image URL</label>
-                            <input asp-for="ImageUrl" class="form-control" placeholder="https://example.com/image.jpg" />
-                            <span asp-validation-for="ImageUrl" class="text-danger small"></span>
-                        </div>
-                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
-                        {
-                            <div class="text-center mb-4">
-                                <label>Current Image</label> <br/>
-                                <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded" style="max-height: 300px;">
-                            </div>
-                        }
-                        <!-- Action Buttons -->
-                        <div class="d-flex gap-2 justify-content-end">
-                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-warning">
-                                <i class="bi bi-check me-2"></i>Update Cottage
+                        <label for="Image" class="rc-edit-browse-btn">
+                            <i class="bi bi-folder2-open me-2"></i>
+                            Choose Image
+                        </label>
+
+                        <input asp-for="Image"
+                               type="file"
+                               id="Image"
+                               class="d-none"
+                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+
+                        <small>JPG, JPEG, PNG or WEBP (Maximum 5MB)</small>
+
+                        <div id="editSelectedFile"
+                             class="rc-edit-selected-file d-none">
+
+                            <i class="bi bi-file-earmark-image"></i>
+
+                            <span id="editFileName"></span>
+
+                            <button type="button"
+                                    id="editRemoveImage"
+                                    class="rc-edit-remove-btn"
+                                    title="Remove replacement image">
+                                <i class="bi bi-x-lg"></i>
                             </button>
                         </div>
-                    </form>
+                    </div>
+
+                    <span asp-validation-for="Image"
+                          class="text-danger small"></span>
+
+                    <!-- Replacement Preview -->
+                    <div id="editImagePreview"
+                         class="rc-edit-image-preview d-none">
+
+                        <div class="rc-edit-preview-heading">
+                            <i class="bi bi-eye me-2"></i>
+                            Replacement Image Preview
+                        </div>
+
+                        <img id="editPreview"
+                             src=""
+                             alt="Replacement cottage image preview" />
+                    </div>
+
+                    <small class="rc-edit-help">
+                        Leave this empty to keep the existing image.
+                    </small>
                 </div>
-            </div>
+
+                <!-- Form Actions -->
+                <div class="rc-edit-actions">
+
+                    <a asp-action="Index" class="rc-edit-cancel-btn">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                    </a>
+
+                    <button type="submit" class="rc-edit-submit-btn">
+                        <i class="bi bi-check-circle me-2"></i>Save Changes
+                    </button>
+
+                </div>
+
+            </form>
         </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const dropZone = document.getElementById("editDropZone");
+            const imageInput = document.getElementById("Image");
+            const previewContainer = document.getElementById("editImagePreview");
+            const preview = document.getElementById("editPreview");
+            const selectedFile = document.getElementById("editSelectedFile");
+            const fileName = document.getElementById("editFileName");
+            const removeButton = document.getElementById("editRemoveImage");
+
+            const maxFileSize = 5 * 1024 * 1024;
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            let previewUrl = null;
+
+            function clearPreview() {
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                    previewUrl = null;
+                }
+
+                preview.src = "";
+                previewContainer.classList.add("d-none");
+            }
+
+            function resetImage() {
+                imageInput.value = "";
+                selectedFile.classList.add("d-none");
+                fileName.textContent = "";
+
+                clearPreview();
+
+                dropZone.classList.remove("rc-edit-drag-over");
+            }
+
+            function previewImage(file) {
+
+                if (!file) {
+                    resetImage();
+                    return;
+                }
+
+                if (!allowedTypes.includes(file.type)) {
+                    alert("Please select a JPG, PNG or WEBP image.");
+                    resetImage();
+                    return;
+                }
+
+                if (file.size > maxFileSize) {
+                    alert("Image size must not exceed 5MB.");
+                    resetImage();
+                    return;
+                }
+
+                clearPreview();
+
+                fileName.textContent = file.name;
+
+                previewUrl = URL.createObjectURL(file);
+                preview.src = previewUrl;
+
+                selectedFile.classList.remove("d-none");
+                previewContainer.classList.remove("d-none");
+            }
+
+            // Select image using the file browser
+            imageInput.addEventListener("change", function () {
+                previewImage(this.files[0]);
+            });
+
+            // Remove replacement image
+            removeButton.addEventListener("click", function () {
+                resetImage();
+            });
+
+            // Drag over upload area
+            dropZone.addEventListener("dragover", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                dropZone.classList.add("rc-edit-drag-over");
+            });
+
+            // Drag leaves upload area
+            dropZone.addEventListener("dragleave", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                if (!dropZone.contains(event.relatedTarget)) {
+                    dropZone.classList.remove("rc-edit-drag-over");
+                }
+            });
+
+            // Drop replacement image
+            dropZone.addEventListener("drop", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                dropZone.classList.remove("rc-edit-drag-over");
+
+                const file = event.dataTransfer.files[0];
+
+                if (!file) return;
+
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+
+                imageInput.files = dataTransfer.files;
+
+                previewImage(file);
+            });
+
+            // Prevent browser opening dropped files outside upload area
+            document.addEventListener("dragover", function (event) {
+                if (!dropZone.contains(event.target)) {
+                    event.preventDefault();
+                }
+            });
+
+            document.addEventListener("drop", function (event) {
+                if (!dropZone.contains(event.target)) {
+                    event.preventDefault();
+                }
+            });
+
+        });
+    </script>
 }
-
-

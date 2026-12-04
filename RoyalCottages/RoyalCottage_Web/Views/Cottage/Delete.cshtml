@@ -78,8 +78,7 @@
 
                     <div class="rc-delete-card-body">
 
-                        <form asp-action="Delete" method="post"
-                              onsubmit="return confirm('Are you sure you want to permanently delete this cottage?');">
+                        <form asp-action="Delete" method="post">
 
                             @Html.AntiForgeryToken()
 
@@ -215,7 +214,7 @@
 
                                     @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
                                     {
-                                        <img src="@Model.ImageUrl"
+                                        <img src="@SD.GetImageUrl(Model.ImageUrl)"
                                              alt="@Model.Name"
                                              onerror="this.classList.add('d-none'); document.getElementById('deleteImagePlaceholder').classList.remove('d-none');" />
 

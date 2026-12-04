@@ -61,7 +61,7 @@ namespace RoyalCottage_Web.Controllers
                         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
                         // Store the JWT token in the session for future use
-                        _tokenProvider.SetToken(response.Data.AccessToken);
+                        _tokenProvider.SetToken(response.Data.AccessToken,response.Data.RefreshToken);
 
                         // Redirect the user to the home page after successful login
                         return RedirectToAction("Index", "Home");
@@ -81,7 +81,6 @@ namespace RoyalCottage_Web.Controllers
             }
             catch (Exception ex)
             {
-                // Handle any exceptions that occur during the API call and log the error message
                 TempData["error"] = $"An error occurred: {ex.Message}";
             }
             
@@ -128,7 +127,6 @@ namespace RoyalCottage_Web.Controllers
             }
             catch (Exception ex)
             {
-                // Handle any exceptions that occur during the API call and log the error message
                 TempData["error"] = $"An error occurred: {ex.Message}";
             }
 

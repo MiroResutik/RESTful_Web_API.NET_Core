@@ -179,7 +179,79 @@ namespace RoyalCottages_API.Services
         }
 
 
+        // Endpoint for Refresh Token 
+        public async Task<TokenDTO?> RefreshAccessTokenAsync(RefreshTokenRequestDTO refreshTokenRequestDTO)
+        {
+            try
+            {
+                if(string.IsNullOrEmpty(refreshTokenRequestDTO.RefreshToken))
+                    {
+                    return null;
+                }
 
+                // Validate the provided refresh token and retrieve its validity, user ID, token family ID, and reuse status
+                var (isValid, userId, tokenFamilyId, isReused) = await _tokenService.ValidateRefreshTokenAsync(refreshTokenRequestDTO.RefreshToken);
+
+                // if the token is reused, revoke all tokens in the same family and return null
+                if (isReused)
+                {
+                    // revoke all tokens in the same family
+                    //await _tokenService.RevokeRefreshTokenFamilyAsync(tokenFamilyId);
+                    return null;
+                }
+
+                // if the token is not valid or userId or tokenFamilyId is null, return null
+                if (!isValid || string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(tokenFamilyId))
+                {
+                    return null;
+                }
+
+                // Retrieve the user from the database using the user ID
+                var user = await _db.ApplicationUsers.FindAsync(userId);
+
+                // If the user is not found, return null
+                if (user == null)
+                {
+                    return null;
+                }
+
+                // Generate a new JWT token for the user
+                await _tokenService.RevokeRefreshTokenAsync(refreshTokenRequestDTO.RefreshToken);
+
+                // Generate a JWT token for the authenticated user
+                var token = await _tokenService.GenerateJwtTokenAsync(user);
+
+                // Read the JWT token to extract its claims
+                var tokenHandler = new JwtSecurityTokenHandler();
+
+                // Read the JWT token to extract its claims
+                var jwtToken = tokenHandler.ReadJwtToken(token);
+
+                // Generate a refresh token for the authenticated user
+                var newRefreshToken = await _tokenService.GenerateRefreshJwtTokenAsync();
+
+                // Set the refresh token expiry time (10 minutes from now)
+                var refreshTokenExpiry = DateTime.UtcNow.AddMinutes(10);
+
+                // Save the new refresh token in the database for the authenticated user
+                await _tokenService.SaveRefreshTokenAsync(user.Id, tokenFamilyId, newRefreshToken, refreshTokenExpiry);
+
+                // Create a TokenDTO object to return the access token and refresh token
+                TokenDTO tokenDTO = new TokenDTO
+                {
+                    AccessToken = token,
+                    RefreshToken = newRefreshToken,
+                    ExpiresAt = jwtToken.ValidTo
+                };
+
+                return tokenDTO;
+
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"An unexpected error occurred during token refresh: {ex.Message}");
+            }
+        }
 
     }
 }

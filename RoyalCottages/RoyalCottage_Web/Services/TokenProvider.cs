@@ -19,8 +19,10 @@ namespace RoyalCottage_Web.Services
         // Clear the JWT token from the session
         public void ClearToken()
         {
-            _httpContextAccessor.HttpContext?.Session.Remove(SD.SessionToken);
+            _httpContextAccessor.HttpContext?.Session.Remove(SD.SessionAccessToken); 
+            _httpContextAccessor.HttpContext?.Session.Remove(SD.SessionRefreshToken);
         }
+
 
         // Create a ClaimsPrincipal from the JWT token
         public ClaimsPrincipal? CreatePrincipalFromJwtToken(string token)
@@ -71,7 +73,7 @@ namespace RoyalCottage_Web.Services
                 // Create a ClaimsPrincipal with the identity and sign in the user using cookie authentication
                 return new ClaimsPrincipal(identity);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 return null;
@@ -79,15 +81,22 @@ namespace RoyalCottage_Web.Services
         }
 
         // Retrieve the JWT token from the session
-        public string? GetToken()
+        public string? GetAccessToken()
         {
-            return _httpContextAccessor.HttpContext?.Session.GetString(SD.SessionToken);
+            return _httpContextAccessor.HttpContext?.Session.GetString(SD.SessionAccessToken); 
+        }
+
+        // Retrieve the refresh token from the session
+        public string? GetRefreshToken()
+        {
+            return _httpContextAccessor.HttpContext?.Session.GetString(SD.SessionRefreshToken);
         }
 
         // Store the JWT token in the session
-        public void SetToken(string token)
+        public void SetToken(string accessToken, string refreshToken)
         {
-            _httpContextAccessor.HttpContext?.Session.SetString(SD.SessionToken, token);
+            _httpContextAccessor.HttpContext?.Session.SetString(SD.SessionAccessToken, accessToken);
+            _httpContextAccessor.HttpContext?.Session.SetString(SD.SessionRefreshToken, refreshToken);
         }
     }
 }

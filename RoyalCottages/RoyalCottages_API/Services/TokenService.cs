@@ -42,6 +42,9 @@ namespace RoyalCottages_API.Services
             // Get the roles of the user from the UserManager
             var roles = await _userManager.GetRolesAsync(user);
 
+            // Ensure the user has an email address, as it is required for generating the JWT
+            var email = user.Email ?? throw new InvalidOperationException("User email is required to generate a JWT.");
+
             // Create a token descriptor with claims, expiration, and signing credentials
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -49,7 +52,7 @@ namespace RoyalCottages_API.Services
                 Subject = new ClaimsIdentity(new[]
                 {
                     new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                    new Claim(ClaimTypes.Email, user.Email),
+                    new Claim(ClaimTypes.Email, email),
                     new Claim(ClaimTypes.Name, user.Name),
                     new Claim(ClaimTypes.Role, roles.FirstOrDefault()),
                     new Claim(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString())
@@ -95,6 +98,25 @@ namespace RoyalCottages_API.Services
             return refreshToken;
         }
 
+
+        // Save a refresh token for the specified user
+        public async Task SaveRefreshTokenAsync(string userId, string jwtTokenId, string refreshToken, DateTime expiresAt)
+        {
+            // Create a new RefreshToken entity with the provided information
+            var refreshTokenEntity = new RefreshToken
+            {
+                UserId = userId,
+                JwtTokenId = jwtTokenId,
+                ExpiresAt = expiresAt,
+                RefreshTokenValue=refreshToken,
+                IsValid = true
+
+            };
+
+            // Add the new refresh token entity to the database and save changes
+            await _db.RefreshTokens.AddAsync(refreshTokenEntity);
+            await _db.SaveChangesAsync();
+        }
 
     }
 }

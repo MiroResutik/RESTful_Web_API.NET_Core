@@ -11,7 +11,11 @@ namespace RoyalCottage_Web.Services
         private const string APIEndpoint = "/api/auth";
 
         // Constructor to initialize the AuthService with dependencies
-        public AuthService(IHttpClientFactory httpClient, IConfiguration configuration, ITokenProvider tokenProvider) : base(httpClient, tokenProvider)
+        public AuthService(IHttpClientFactory httpClient, 
+            IConfiguration configuration, 
+            ITokenProvider tokenProvider,
+            IHttpContextAccessor httpContextAccessor) 
+            : base(httpClient, tokenProvider, httpContextAccessor)
         {
 
         }
@@ -26,6 +30,18 @@ namespace RoyalCottage_Web.Services
                 Data = loginRequestDTO,
                 Url = APIEndpoint + "/login",
             }, withBearer:false); // Set withBearer to false since the user is not authenticated yet
+        }
+
+        // Implement the RefreshTokenAsync method to handle token refresh requests
+        public Task<T?> RefreshTokenAsync<T>(RefreshTokenRequestDTO refreshTokenRequestDTO)
+        {
+            // Send a POST request to the API endpoint with the provided DTO and token
+            return SendAsync<T>(new ApiRequest
+            {
+                ApiType = SD.ApiType.POST,
+                Data = refreshTokenRequestDTO,
+                Url = APIEndpoint + "/refresh-token",
+            }, withBearer: false);
         }
 
         // Implement the RegisterAsync method to handle user registration requests

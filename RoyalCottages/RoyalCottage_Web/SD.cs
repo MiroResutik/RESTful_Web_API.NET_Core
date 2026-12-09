@@ -8,14 +8,17 @@
             GET, POST, PUT, DELETE
         }
 
-        // SessionToken is a constant string that represents the key used to store the JWT token in the session
-        public const string SessionToken = "JWTToken";
+        // SessionAccessToken is a constant string that represents the key used to store the JWT access token in the session
+        public const string SessionAccessToken = "JWTToken";
+
+        // SessionRefreshToken is a constant string that represents the key used to store the JWT refresh token in the session
+        public const string SessionRefreshToken = "JWTRefreshToken";
 
         // CurrentAPIVersion is a constant string that represents the current version of the API being used in the application
         public const string CurrentAPIVersion = "v2";
 
         // APIBaseUrl is a static property that holds the base URL for the API, which can be set and accessed throughout the application
-        public static string APIBaseUrl {  get;  set; }
+        public static string APIBaseUrl { get; set; } = string.Empty;
 
         // GetImageUrl is a static method that takes an image URL as input and returns the full URL for the image, handling cases where the image URL is null or empty
         public static string GetImageUrl(string? imageUrl)

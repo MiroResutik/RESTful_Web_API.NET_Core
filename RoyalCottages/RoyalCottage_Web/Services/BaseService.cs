@@ -35,7 +35,7 @@ namespace RoyalCottage_Web.Services
         public ApiResponse<object> ResponseModel { get; set; }
 
         // Constructor to initialize the BaseService with dependencies
-        public BaseService(IHttpClientFactory httpClient, 
+        public BaseService(IHttpClientFactory httpClient,
             ITokenProvider tokenProvider,
             IHttpContextAccessor httpContextAccessor) 
         {

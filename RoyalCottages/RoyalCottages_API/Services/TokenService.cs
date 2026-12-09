@@ -99,6 +99,7 @@ namespace RoyalCottages_API.Services
         }
 
 
+
         // Save a refresh token for the specified user
         public async Task SaveRefreshTokenAsync(string userId, string jwtTokenId, string refreshToken, DateTime expiresAt)
         {
@@ -118,5 +119,50 @@ namespace RoyalCottages_API.Services
             await _db.SaveChangesAsync();
         }
 
+        // Validate a refresh token and check its validity, user ID, token family ID, and whether it has been reused
+        public async Task<(bool IsValid, string? UserId, string? TokenFamilyId, bool TokenReused)> ValidateRefreshTokenAsync(string refreshToken)
+        {
+            // Find the refresh token in the database by its value
+            var storedToken = await _db.RefreshTokens.FirstOrDefaultAsync(u=>u.RefreshTokenValue == refreshToken);
+
+            // If the token does not exist, return false and null values for user ID and token family ID
+            if (storedToken == null)
+            {
+                return (false, null, null, false);
+            }
+
+            // CRITICAL SECURITY CHECK: Token Reuse Detection
+            // If token exists but is marked as invalid, it means someone tried to reuse it
+            // This is a strong indicator of token theft
+            if (!storedToken.IsValid)
+            {
+                // Revoke all tokens in this token family
+                var tokensInFamily = await _db.RefreshTokens
+                    .Where(t => t.JwtTokenId == storedToken.JwtTokenId && t.UserId == storedToken.UserId)
+                    .ToListAsync();
+
+                // Mark all tokens in the same family as invalid
+                if (tokensInFamily.Any())
+                {
+                    foreach (var token in tokensInFamily)
+                    {
+                        token.IsValid = false;
+                    }
+                    await _db.SaveChangesAsync();
+                }
+                // This is a security measure to prevent further misuse of tokens in the same family
+                return (false, storedToken.UserId, storedToken.JwtTokenId, true);
+            }
+
+            // Check if the token has expired
+            // If the token has expired, return false and the user ID and token family ID
+            if (storedToken.ExpiresAt < DateTime.UtcNow)
+            {
+                return (false, storedToken.UserId, storedToken.JwtTokenId, false);
+            }
+            
+            // If the token is valid and not expired, return true and the user ID and token family ID
+            return (true, storedToken.UserId, storedToken.JwtTokenId, false);
+        }
     }
 }

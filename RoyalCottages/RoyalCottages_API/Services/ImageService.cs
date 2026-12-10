@@ -22,14 +22,14 @@ namespace RoyalCottages_API.Services
         // Method to delete an image asynchronously based on its URL
         public async Task<bool> DeleteImageAsync(string imageUrl)
         {
+            // Check if the image URL is null or empty
+            if (string.IsNullOrEmpty(imageUrl))
+            {
+                return false;
+            }
             try
             {
-                // Check if the image URL is null or empty
-                if (string.IsNullOrEmpty(imageUrl))
-                {
-                    return false;
-                }
-
+                
                 // Get the file name from the image URL
                 var fileName = Path.GetFileName(imageUrl);
 
@@ -39,13 +39,15 @@ namespace RoyalCottages_API.Services
                 // Check if the file exists and delete it asynchronously
                 if (File.Exists(filePath))
                 {
-                    await Task.Run(()=> File.Delete(filePath));
+                    await Task.Run(() => File.Delete(filePath));
+                    
                 }
 
                 return false;
 
+
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 throw;
@@ -93,7 +95,7 @@ namespace RoyalCottages_API.Services
                 return imageUrl;
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 throw;

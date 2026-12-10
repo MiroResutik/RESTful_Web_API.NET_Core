@@ -98,7 +98,24 @@ namespace RoyalCottages_API.Services
             return refreshToken;
         }
 
+        // Revoke a refresh token for the specified user
+        public async Task<bool> RevokeRefreshTokenAsync(string refreshTokenId)
+        {
+            // Find the refresh token in the database by its value
+            var storedToken = await _db.RefreshTokens.FirstOrDefaultAsync(u => u.RefreshTokenValue == refreshTokenId);
 
+            // If the token does not exist, return false
+            if (storedToken == null)
+            {
+                return false;
+            }
+
+            // If the token exists, mark it as invalid and save the changes to the database
+            storedToken.IsValid = false;
+            await _db.SaveChangesAsync();
+            return true;
+
+        }
 
         // Save a refresh token for the specified user
         public async Task SaveRefreshTokenAsync(string userId, string jwtTokenId, string refreshToken, DateTime expiresAt)

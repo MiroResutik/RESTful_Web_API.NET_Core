@@ -23,6 +23,9 @@ namespace RoyalCottages_API.Data
         // Define DbSet properties for CottageAmenities entity
         public DbSet<CottageAmenities> CottageAmenities { get; set; }
 
+        // Define DbSet properties for CottageImage entity
+        public DbSet<CottageImage> CottageImages { get; set; }
+
         // Override OnModelCreating to configure the model and seed initial data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -215,6 +218,13 @@ namespace RoyalCottages_API.Data
 
 
             );
+
+            // Configure the relationship between Cottage and CottageImage entities
+            modelBuilder.Entity<CottageImage>()
+            .HasOne(i => i.Cottage)
+            .WithMany(c => c.Images)
+            .HasForeignKey(i => i.CottageId)
+            .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

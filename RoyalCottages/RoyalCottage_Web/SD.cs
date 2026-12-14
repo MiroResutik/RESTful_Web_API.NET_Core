@@ -15,7 +15,7 @@
         public const string SessionRefreshToken = "JWTRefreshToken";
 
         // CurrentAPIVersion is a constant string that represents the current version of the API being used in the application
-        public const string CurrentAPIVersion = "v2";
+        public const string CurrentAPIVersion = "v3";
 
         // APIBaseUrl is a static property that holds the base URL for the API, which can be set and accessed throughout the application
         public static string APIBaseUrl { get; set; } = string.Empty;

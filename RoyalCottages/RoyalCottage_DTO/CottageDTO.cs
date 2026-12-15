@@ -12,7 +12,11 @@ namespace RoyalCottage_DTO
         public double Rate { get; set; }
         public int SqMeters { get; set; }
         public int Occupancy { get; set; }
+        // Main cottage image
         public string? ImageUrl { get; set; }
+
+        // Complete cottage image gallery
+        public List<CottageImageDTO> Images { get; set; } = new();
 
     }
 }

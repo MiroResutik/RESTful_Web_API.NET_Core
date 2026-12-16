@@ -129,23 +129,52 @@ foreach (var description in builderProvider.ApiVersionDescriptions)
 
 // Add AutoMapper for DTO 
 // AutoMapper is a library that helps to map objects from one type to another.
-// In this case, it is used to map between the Cottage model and the CottageCreateDTO and CottageUpdateDTO
-// classes and User model and UserDTO class. This is useful for separating the data that is sent to the client
-// from the data that is stored in the database.
 builder.Services.AddAutoMapper(o =>
 {
-    o.CreateMap<Cottage, CottageCreateDTO>().ReverseMap(); // ReverseMap() allows mapping in both directions
-    o.CreateMap<Cottage, CottageUpdateDTO>().ReverseMap(); 
-    o.CreateMap<Cottage, CottageDTO>().ReverseMap();
-    o.CreateMap<CottageUpdateDTO, CottageDTO>().ReverseMap();
-    //o.CreateMap<User, UserDTO>().ReverseMap(); 
+    // Cottage mappings
+    o.CreateMap<Cottage, CottageCreateDTO>()
+    .ForMember(dest => dest.Image, opt => opt.Ignore())
+    .ForMember(dest => dest.Images, opt => opt.Ignore()); // Ignore the Image property when mapping from Cottage to CottageCreateDTO
+
+    o.CreateMap<CottageCreateDTO, Cottage>()
+        .ForMember(dest => dest.Id, opt => opt.Ignore())
+        .ForMember(dest => dest.Images, opt => opt.Ignore()); // Ignore the Id and Images properties when mapping from CottageCreateDTO to Cottage
+    
+    o.CreateMap<Cottage, CottageUpdateDTO>()
+        .ForMember(dest => dest.Image, opt => opt.Ignore())
+        .ForMember(dest => dest.Images, opt => opt.Ignore())
+        .ForMember(dest => dest.ImageIdsToDelete, opt => opt.Ignore())
+        .ForMember(dest => dest.PrimaryImageId, opt => opt.Ignore())
+        .ForMember(dest => dest.PrimaryImageIndex, opt => opt.Ignore()); // Ignore the Image, Images, ImageIdsToDelete, PrimaryImageId, and PrimaryImageIndex properties when mapping from Cottage to CottageUpdateDTO
+
+    o.CreateMap<CottageUpdateDTO, Cottage>()
+        .ForMember(dest => dest.Id, opt => opt.Ignore())
+        .ForMember(dest => dest.ImageUrl, opt => opt.Ignore())
+        .ForMember(dest => dest.Images, opt => opt.Ignore()); // Ignore the Id, ImageUrl, and Images properties when mapping from CottageUpdateDTO to Cottage
+
+    o.CreateMap<CottageDTO, CottageUpdateDTO>()
+        .ForMember(dest => dest.ExistingImages,opt => opt.MapFrom(src => src.Images))
+        .ForMember(dest => dest.Images,opt => opt.Ignore())
+        .ForMember(dest => dest.Image,opt => opt.Ignore());
+
+    // Cottage response mappings
+    o.CreateMap<Cottage, CottageDTO>();
+    o.CreateMap<CottageImage, CottageImageDTO>();
+
+    // User mappings
     o.CreateMap<ApplicationUser, UserDTO>().ReverseMap();
+
+    // Amenities mappings
     o.CreateMap<CottageAmenities, CottageAmenitiesCreateDTO>().ReverseMap();
     o.CreateMap<CottageAmenities, CottageAmenitiesUpdateDTO>().ReverseMap();
-    o.CreateMap<CottageAmenities, CottageAmenitiesDTO>()
-    .ForMember(destination =>destination.CottageName, opt=>opt.MapFrom(src=>src.Cottage!=null? src.Cottage.Name : null));
-    o.CreateMap<CottageAmenitiesDTO, CottageAmenities>();
 
+    o.CreateMap<CottageAmenities, CottageAmenitiesDTO>()
+        .ForMember(
+            dest => dest.CottageName,
+            opt => opt.MapFrom(src =>
+                src.Cottage != null ? src.Cottage.Name : null));
+
+    o.CreateMap<CottageAmenitiesDTO, CottageAmenities>();
 });
 
 // Add AuthService for authentication and authorization

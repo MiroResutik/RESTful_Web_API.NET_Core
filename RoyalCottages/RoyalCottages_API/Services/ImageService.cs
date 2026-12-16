@@ -22,34 +22,55 @@ namespace RoyalCottages_API.Services
         // Method to delete an image asynchronously based on its URL
         public async Task<bool> DeleteImageAsync(string imageUrl)
         {
-            // Check if the image URL is null or empty
-            if (string.IsNullOrEmpty(imageUrl))
-            {
+            if (string.IsNullOrWhiteSpace(imageUrl))
                 return false;
-            }
+
             try
             {
-                
-                // Get the file name from the image URL
-                var fileName = Path.GetFileName(imageUrl);
+                // Extract the URL path, including for absolute URLs.
+                string imagePath = imageUrl;
 
-                // Combine the web root path with the image folder and file name to get the full file path
-                var filePath = Path.Combine(_webHostEnvironment.WebRootPath, "images", "cottages", fileName);
-
-                // Check if the file exists and delete it asynchronously
-                if (File.Exists(filePath))
+                // If the imageUrl is an absolute URL, extract the path part.
+                if (Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri))
                 {
-                    await Task.Run(() => File.Delete(filePath));
-                    
+                    imagePath = uri.AbsolutePath;
                 }
 
-                return false;
+                // Only delete images stored in our cottage image folder.
+                const string imageFolder = "/images/cottages/";
 
+                if (!imagePath.StartsWith(
+                    imageFolder,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
 
+                // Get the file name from the image path
+                string fileName = Path.GetFileName(imagePath);
+
+                // Check if the file name is null or empty
+                if (string.IsNullOrWhiteSpace(fileName))
+                    return false;
+
+                // Combine the web root path with the image folder and file name to get the full file path
+                string filePath = Path.Combine(
+                    _webHostEnvironment.WebRootPath,
+                    "images",
+                    "cottages",
+                    fileName);
+
+                // Check if the file exists before attempting to delete it
+                if (!File.Exists(filePath))
+                    return false;
+
+                // Delete the file asynchronously
+                await Task.Run(() => File.Delete(filePath));
+
+                return true;
             }
-            catch (Exception)
+            catch
             {
-
                 throw;
             }
         }

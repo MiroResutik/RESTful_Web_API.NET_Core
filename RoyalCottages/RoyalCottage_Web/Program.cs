@@ -24,12 +24,42 @@ builder.Services.AddSession(option =>
 });
 
 // Register AutoMapper with the specified mappings
+
+builder.Services.AddAutoMapper(o =>
+{
+    // Create Cottage mappings
+    o.CreateMap<CottageDTO, CottageCreateDTO>()
+        .ForMember(dest => dest.Image, opt => opt.Ignore())
+        .ForMember(dest => dest.Images, opt => opt.Ignore());
+
+    o.CreateMap<CottageCreateDTO, CottageDTO>()
+        .ForMember(dest => dest.Images, opt => opt.Ignore());
+
+    // Edit Cottage mappings
+    o.CreateMap<CottageDTO, CottageUpdateDTO>()
+        .ForMember(dest => dest.Image, opt => opt.Ignore())
+        .ForMember(dest => dest.Images, opt => opt.Ignore())
+        .ForMember(dest => dest.ExistingImages,
+            opt => opt.MapFrom(src => src.Images))
+        .ForMember(dest => dest.ImageIdsToDelete, opt => opt.Ignore())
+        .ForMember(dest => dest.PrimaryImageId,
+            opt => opt.MapFrom(src =>
+                src.Images
+                    .Where(image => image.IsPrimary)
+                    .Select(image => (int?)image.Id)
+                    .FirstOrDefault()))
+        .ForMember(dest => dest.PrimaryImageIndex, opt => opt.Ignore());
+});
+
+// Old AutoMapper before multi image upload and edit
+/*
 builder.Services.AddAutoMapper(o =>
 {
     o.CreateMap<CottageDTO, CottageCreateDTO>().ReverseMap(); // ReverseMap() allows mapping in both directions
     o.CreateMap<CottageDTO, CottageUpdateDTO>().ReverseMap();
 
 });
+*/
 
 // Register the IHttpContextAccessor service to access the current HTTP context
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

@@ -15,9 +15,24 @@ namespace RoyalCottage_DTO
         public double Rate { get; set; }
         public int SqMeters { get; set; }
         public int Occupancy { get; set; }
+        // Existing main image URL
         public string? ImageUrl { get; set; }
-        // Property to hold the uploaded image file
+
+        // Existing single-image upload (backward compatibility)
         public IFormFile? Image { get; set; }
 
+        // Additional images to upload
+        public List<IFormFile> Images { get; set; } = new();
+
+        // Existing gallery images to remove
+        public List<int> ImageIdsToDelete { get; set; } = new();
+
+        // Existing gallery image to make primary
+        public int? PrimaryImageId { get; set; }
+
+        // Index of a newly uploaded image to make primary
+        public int? PrimaryImageIndex { get; set; }
+
+        public List<CottageImageDTO> ExistingImages { get; set; } = new();
     }
 }

@@ -79,6 +79,8 @@ namespace RoyalCottage_Web.Controllers
                     TempData["success"] = "Cottage created successfully";
                     return RedirectToAction(nameof(Index)); // Redirect to the Index action after successful creation
                 }
+
+                TempData["error"] = response?.Message ?? "Unable to create the cottage.";
             }
             catch (Exception ex)
             {
@@ -182,24 +184,86 @@ namespace RoyalCottage_Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(CottageUpdateDTO updateDTO)
         {
+            // Check the cottage ID
+            if (updateDTO.Id <= 0)
+            {
+                TempData["error"] = "Invalid cottage ID.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Check normal form validation first.
+            if (!ModelState.IsValid)
+            {
+                await ReloadExistingImagesAsync(updateDTO);
+                return View(updateDTO);
+            }
+
             try
             {
-                // Call the service to update the specific cottage and handle the response
-                var response = await _cottageService.UpdateAsync<ApiResponse<object>>(updateDTO);
+                // Check whether another cottage already uses this name.
+                var cottagesResponse =
+                    await _cottageService.GetAllAsync<ApiResponse<List<CottageDTO>>>();
 
-                // Check if the response is successful and contains data
-                if (response != null && response.Success && response.Data != null)
+                if (cottagesResponse?.Success == true &&
+                    cottagesResponse.Data != null)
                 {
-                    TempData["success"] = "Cottage updated successfully";
-                }
-            }
-            catch (Exception ex)
-            {
-                // Handle any exceptions that occur during the API call and log the error message
-                TempData["error"] = $"An error occurred: {ex.Message}";
-            }
+                    bool duplicateName = cottagesResponse.Data.Any(c =>
+                        c.Id != updateDTO.Id &&
+                        string.Equals(
+                            c.Name?.Trim(),
+                            updateDTO.Name?.Trim(),
+                            StringComparison.OrdinalIgnoreCase));
 
-            return RedirectToAction(nameof(Index));
+                    if (duplicateName)
+                    {
+                        ModelState.AddModelError(
+                            nameof(updateDTO.Name),
+                            "This cottage name already exists. Please choose a different name.");
+
+                        await ReloadExistingImagesAsync(updateDTO);
+                        return View(updateDTO);
+                    }
+                }
+
+                // Update the cottage through the API.
+                var response = await _cottageService
+                    .UpdateAsync<ApiResponse<CottageDTO>>(updateDTO);
+
+                if (response != null && response.Success)
+                {
+                    TempData["success"] =
+                        "Cottage and image gallery updated successfully.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    response?.Message ?? "Unable to update the cottage.");
+
+                await ReloadExistingImagesAsync(updateDTO);
+                return View(updateDTO);
+            }
+            catch (Exception)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Unable to update the cottage. Please check your details and try again.");
+
+                await ReloadExistingImagesAsync(updateDTO);
+                return View(updateDTO);
+            }
+        }
+
+        private async Task ReloadExistingImagesAsync(CottageUpdateDTO model)
+        {
+            var response = await _cottageService
+                .GetAsync<ApiResponse<CottageDTO>>(model.Id);
+
+            if (response?.Success == true && response.Data != null)
+            {
+                model.ExistingImages = response.Data.Images ?? new List<CottageImageDTO>();
+            }
         }
 
         // Action method to display the Privacy page

@@ -2,7 +2,9 @@
 
 @{
     ViewData["Title"] = "Edit Cottage";
-    var currentImageUrl = Model.ImageUrl;
+
+    var existingImages = Model.ExistingImages ?? new List<RoyalCottage_DTO.CottageImageDTO>();
+    var legacyImageUrl = Model.ImageUrl;
 }
 
 <div class="rc-edit-page">
@@ -15,7 +17,7 @@
             </div>
             <div>
                 <h2>Edit Cottage</h2>
-                <p>Update cottage information and manage its image.</p>
+                <p>Update cottage information and manage its image gallery.</p>
             </div>
         </div>
 
@@ -32,6 +34,7 @@
                 <h5><i class="bi bi-pencil-square me-2"></i>Cottage Information</h5>
                 <span>Update the details below and save your changes.</span>
             </div>
+
             <span class="rc-edit-status">
                 <i class="bi bi-pencil me-1"></i>Editing
             </span>
@@ -50,6 +53,14 @@
                 <input type="hidden" asp-for="Id" />
                 <input type="hidden" asp-for="ImageUrl" />
 
+                <input type="hidden"
+                       asp-for="PrimaryImageId"
+                       id="PrimaryImageId" />
+
+                <input type="hidden"
+                       asp-for="PrimaryImageIndex"
+                       id="PrimaryImageIndex" />
+
                 <div asp-validation-summary="ModelOnly"
                      class="alert alert-danger"></div>
 
@@ -63,9 +74,11 @@
                     <label asp-for="Name" class="rc-edit-label">
                         Cottage Name <span class="text-danger">*</span>
                     </label>
+
                     <input asp-for="Name"
                            class="form-control rc-edit-input"
                            placeholder="Enter cottage name" />
+
                     <span asp-validation-for="Name"
                           class="text-danger small"></span>
                 </div>
@@ -74,10 +87,12 @@
                     <label asp-for="Details" class="rc-edit-label">
                         Description
                     </label>
+
                     <textarea asp-for="Details"
                               class="form-control rc-edit-input"
                               rows="4"
                               placeholder="Describe the cottage and its features..."></textarea>
+
                     <span asp-validation-for="Details"
                           class="text-danger small"></span>
                 </div>
@@ -89,12 +104,15 @@
                 </div>
 
                 <div class="row">
+
                     <div class="col-md-4 mb-4">
                         <label asp-for="Rate" class="rc-edit-label">
                             Nightly Rate <span class="text-danger">*</span>
                         </label>
+
                         <div class="input-group rc-edit-input-group">
                             <span class="input-group-text">£</span>
+
                             <input asp-for="Rate"
                                    type="number"
                                    step="0.01"
@@ -102,6 +120,7 @@
                                    class="form-control rc-edit-input"
                                    placeholder="0.00" />
                         </div>
+
                         <span asp-validation-for="Rate"
                               class="text-danger small"></span>
                     </div>
@@ -110,16 +129,19 @@
                         <label asp-for="Occupancy" class="rc-edit-label">
                             Max Occupancy
                         </label>
+
                         <div class="input-group rc-edit-input-group">
                             <input asp-for="Occupancy"
                                    type="number"
                                    min="1"
                                    class="form-control rc-edit-input"
                                    placeholder="Guests" />
+
                             <span class="input-group-text">
                                 <i class="bi bi-people"></i>
                             </span>
                         </div>
+
                         <span asp-validation-for="Occupancy"
                               class="text-danger small"></span>
                     </div>
@@ -128,115 +150,185 @@
                         <label asp-for="SqMeters" class="rc-edit-label">
                             Square Meters
                         </label>
+
                         <div class="input-group rc-edit-input-group">
                             <input asp-for="SqMeters"
                                    type="number"
                                    min="1"
                                    class="form-control rc-edit-input"
                                    placeholder="Area" />
+
                             <span class="input-group-text">m²</span>
                         </div>
+
                         <span asp-validation-for="SqMeters"
                               class="text-danger small"></span>
                     </div>
+
                 </div>
 
-                <!-- Cottage Image -->
-                <div class="rc-edit-section-title mt-2">
-                    <i class="bi bi-image"></i>
-                    <span>Cottage Image</span>
+                <!-- Image Gallery -->
+                <div class="rc-edit-section-title mt-3">
+                    <i class="bi bi-images"></i>
+                    <span>Cottage Image Gallery</span>
                 </div>
 
-                <!-- Current Image -->
-                <div class="rc-edit-current-image-section">
-                    <label class="rc-edit-label">Current Cottage Image</label>
+                <p class="rc-gallery-description">
+                    Manage your existing images, add new images and choose
+                    which image should be displayed as the primary cottage image.
+                </p>
 
-                    <div id="currentImageContainer"
-                         class="rc-edit-current-image @(string.IsNullOrWhiteSpace(currentImageUrl) ? "d-none" : "")">
+                <!-- Existing Images -->
+                <div class="rc-gallery-block">
 
-                        <img id="currentImage"
-                             src="@SD.GetImageUrl(Model.ImageUrl)"
-                             alt="Current cottage image"
-                             onerror="this.style.display='none'; document.getElementById('noCurrentImage').classList.remove('d-none');" />
-
-                        <div id="noCurrentImage"
-                             class="rc-edit-no-image d-none">
-                            <i class="bi bi-image"></i>
-                            <span>Current image unavailable</span>
+                    <div class="rc-gallery-heading">
+                        <div>
+                            <h6>
+                                <i class="bi bi-image me-2"></i>
+                                Existing Images
+                            </h6>
+                            <small>Remove images or select a new primary image.</small>
                         </div>
+
+                        <span class="rc-gallery-count" id="existingImageCount">
+                            @existingImages.Count images
+                        </span>
                     </div>
 
-                    <div id="noCurrentImagePlaceholder"
-                         class="rc-edit-no-image @(string.IsNullOrWhiteSpace(currentImageUrl) ? "" : "d-none")">
-                        <i class="bi bi-image"></i>
-                        <span>No cottage image currently available</span>
+                    <div id="existingGallery" class="rc-gallery-grid">
+
+                        @foreach (var image in existingImages.OrderBy(i => i.DisplayOrder))
+                        {
+                            <div class="rc-gallery-card"
+                                 data-existing-image
+                                 data-image-id="@image.Id">
+
+                                <img src="@SD.GetImageUrl(image.ImageUrl)"
+                                     alt="Cottage image"
+                                     onerror="this.style.display='none';" />
+
+                                <div class="rc-gallery-card-body">
+
+                                    <div class="rc-gallery-image-status">
+                                        @if (image.IsPrimary)
+                                        {
+                                            <span class="rc-gallery-primary-badge">
+                                                <i class="bi bi-star-fill me-1"></i>Primary
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="rc-gallery-secondary-badge">
+                                                Gallery image
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <label class="rc-gallery-radio-label">
+                                        <input type="radio"
+                                               name="galleryPrimary"
+                                               class="existing-primary-radio"
+                                               value="@image.Id"
+                                               data-image-id="@image.Id"
+                                               checked="@image.IsPrimary" />
+
+                                        Set as primary
+                                    </label>
+
+                                    <button type="button"
+                                            class="rc-gallery-remove-existing"
+                                            data-remove-existing="@image.Id">
+                                        <i class="bi bi-trash3 me-1"></i>
+                                        Remove image
+                                    </button>
+
+                                </div>
+                            </div>
+                        }
+
+                        @if (!existingImages.Any() &&
+                             !string.IsNullOrWhiteSpace(legacyImageUrl))
+                        {
+                            <div class="rc-gallery-legacy-image">
+                                <img src="@SD.GetImageUrl(legacyImageUrl)"
+                                     alt="Current cottage image"
+                                     onerror="this.style.display='none';" />
+
+                                <div>
+                                    <strong>Legacy cottage image</strong>
+                                    <p>This image is retained as the current primary image.</p>
+                                </div>
+                            </div>
+                        }
+
+                        @if (!existingImages.Any() &&
+                             string.IsNullOrWhiteSpace(legacyImageUrl))
+                        {
+                            <div class="rc-gallery-empty">
+                                <i class="bi bi-images"></i>
+                                <span>No existing images available.</span>
+                            </div>
+                        }
+
                     </div>
                 </div>
 
-                <!-- Replacement Image Upload -->
-                <div class="mb-3">
-                    <label asp-for="Image" class="rc-edit-label">
-                        Upload Replacement Image
-                    </label>
+                <!-- Deleted image IDs are added here by JavaScript -->
+                <div id="deletedImageInputs"></div>
 
-                    <div id="editDropZone" class="rc-edit-drop-zone">
+                <!-- New Image Upload -->
+                <div class="rc-gallery-block mt-4">
 
-                        <div class="rc-edit-upload-icon">
+                    <div class="rc-gallery-heading">
+                        <div>
+                            <h6>
+                                <i class="bi bi-cloud-arrow-up me-2"></i>
+                                Add New Images
+                            </h6>
+                            <small>You can upload multiple images at once.</small>
+                        </div>
+
+                        <span class="rc-gallery-count" id="newImageCount">
+                            0 new images
+                        </span>
+                    </div>
+
+                    <div id="editDropZone" class="rc-gallery-upload-area">
+
+                        <div class="rc-gallery-upload-icon">
                             <i class="bi bi-cloud-arrow-up"></i>
                         </div>
 
-                        <h6>Drag and drop your new image here</h6>
+                        <h6>Drag and drop your images here</h6>
                         <p>or browse your computer</p>
 
-                        <label for="Image" class="rc-edit-browse-btn">
+                        <label for="Images" class="rc-gallery-browse-btn">
                             <i class="bi bi-folder2-open me-2"></i>
-                            Choose Image
+                            Choose Images
                         </label>
 
-                        <input asp-for="Image"
+                        <input asp-for="Images"
                                type="file"
-                               id="Image"
+                               id="Images"
+                               name="Images"
                                class="d-none"
-                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                               multiple />
 
-                        <small>JPG, JPEG, PNG or WEBP (Maximum 5MB)</small>
+                        <small>JPG, JPEG or PNG. Maximum 5MB per image.</small>
 
-                        <div id="editSelectedFile"
-                             class="rc-edit-selected-file d-none">
-
-                            <i class="bi bi-file-earmark-image"></i>
-
-                            <span id="editFileName"></span>
-
-                            <button type="button"
-                                    id="editRemoveImage"
-                                    class="rc-edit-remove-btn"
-                                    title="Remove replacement image">
-                                <i class="bi bi-x-lg"></i>
-                            </button>
-                        </div>
                     </div>
 
-                    <span asp-validation-for="Image"
-                          class="text-danger small"></span>
-
-                    <!-- Replacement Preview -->
-                    <div id="editImagePreview"
-                         class="rc-edit-image-preview d-none">
-
-                        <div class="rc-edit-preview-heading">
-                            <i class="bi bi-eye me-2"></i>
-                            Replacement Image Preview
-                        </div>
-
-                        <img id="editPreview"
-                             src=""
-                             alt="Replacement cottage image preview" />
+                    <div id="newImageGallery"
+                         class="rc-gallery-grid mt-3">
                     </div>
 
-                    <small class="rc-edit-help">
-                        Leave this empty to keep the existing image.
-                    </small>
+                    <div class="rc-gallery-upload-note">
+                        <i class="bi bi-info-circle me-2"></i>
+                        You can have a maximum of 10 images per cottage,
+                        including existing images.
+                    </div>
+
                 </div>
 
                 <!-- Form Actions -->
@@ -258,124 +350,412 @@
 </div>
 
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 
+            const form = document.getElementById("editCottageForm");
+            const imageInput = document.getElementById("Images");
             const dropZone = document.getElementById("editDropZone");
-            const imageInput = document.getElementById("Image");
-            const previewContainer = document.getElementById("editImagePreview");
-            const preview = document.getElementById("editPreview");
-            const selectedFile = document.getElementById("editSelectedFile");
-            const fileName = document.getElementById("editFileName");
-            const removeButton = document.getElementById("editRemoveImage");
+
+            const existingGallery = document.getElementById("existingGallery");
+            const newGallery = document.getElementById("newImageGallery");
+            const deletedInputs = document.getElementById("deletedImageInputs");
+
+            const primaryIdInput = document.getElementById("PrimaryImageId");
+            const primaryIndexInput = document.getElementById("PrimaryImageIndex");
+
+            const existingCountLabel = document.getElementById("existingImageCount");
+            const newCountLabel = document.getElementById("newImageCount");
 
             const maxFileSize = 5 * 1024 * 1024;
+            const maxImages = 10;
 
             const allowedTypes = [
                 "image/jpeg",
-                "image/png",
-                "image/webp"
+                "image/png"
             ];
 
-            let previewUrl = null;
+            let selectedFiles = [];
+            let previewObjectUrls = [];
+            let deletedImageIds = [];
 
-            function clearPreview() {
-                if (previewUrl) {
-                    URL.revokeObjectURL(previewUrl);
-                    previewUrl = null;
-                }
+            let primarySelection = null;
 
-                preview.src = "";
-                previewContainer.classList.add("d-none");
+            // Existing images loaded from the server
+            const existingImageCards = Array.from(
+                existingGallery.querySelectorAll("[data-existing-image]")
+            );
+
+            // Select the current primary image
+            const initiallySelected = existingImageCards.find(card =>
+                card.querySelector(".existing-primary-radio")?.checked
+            );
+
+            if (initiallySelected) {
+                primarySelection = {
+                    type: "existing",
+                    id: initiallySelected.dataset.imageId
+                };
+            }
+            else if (existingImageCards.length > 0) {
+                primarySelection = {
+                    type: "existing",
+                    id: existingImageCards[0].dataset.imageId
+                };
             }
 
-            function resetImage() {
-                imageInput.value = "";
-                selectedFile.classList.add("d-none");
-                fileName.textContent = "";
-
-                clearPreview();
-
-                dropZone.classList.remove("rc-edit-drag-over");
+            function getRemainingExistingCount() {
+                return existingImageCards.length - deletedImageIds.length;
             }
 
-            function previewImage(file) {
+            function getTotalImageCount() {
+                return getRemainingExistingCount() + selectedFiles.length;
+            }
 
-                if (!file) {
-                    resetImage();
+            function updatePrimaryFields() {
+
+                primaryIdInput.value = "";
+                primaryIndexInput.value = "";
+
+                if (!primarySelection) {
                     return;
                 }
 
-                if (!allowedTypes.includes(file.type)) {
-                    alert("Please select a JPG, PNG or WEBP image.");
-                    resetImage();
-                    return;
+                if (primarySelection.type === "existing") {
+                    primaryIdInput.value = primarySelection.id;
                 }
 
-                if (file.size > maxFileSize) {
-                    alert("Image size must not exceed 5MB.");
-                    resetImage();
-                    return;
+                if (primarySelection.type === "new") {
+                    const index = selectedFiles.indexOf(primarySelection.file);
+
+                    if (index >= 0) {
+                        primaryIndexInput.value = index;
+                    }
                 }
-
-                clearPreview();
-
-                fileName.textContent = file.name;
-
-                previewUrl = URL.createObjectURL(file);
-                preview.src = previewUrl;
-
-                selectedFile.classList.remove("d-none");
-                previewContainer.classList.remove("d-none");
             }
 
-            // Select image using the file browser
-            imageInput.addEventListener("change", function () {
-                previewImage(this.files[0]);
-            });
+            function updateExistingImageCount() {
+                existingCountLabel.textContent =
+                    `${getRemainingExistingCount()} images`;
+            }
 
-            // Remove replacement image
-            removeButton.addEventListener("click", function () {
-                resetImage();
-            });
-
-            // Drag over upload area
-            dropZone.addEventListener("dragover", function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-
-                dropZone.classList.add("rc-edit-drag-over");
-            });
-
-            // Drag leaves upload area
-            dropZone.addEventListener("dragleave", function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-
-                if (!dropZone.contains(event.relatedTarget)) {
-                    dropZone.classList.remove("rc-edit-drag-over");
-                }
-            });
-
-            // Drop replacement image
-            dropZone.addEventListener("drop", function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-
-                dropZone.classList.remove("rc-edit-drag-over");
-
-                const file = event.dataTransfer.files[0];
-
-                if (!file) return;
-
+            function updateFileInput() {
                 const dataTransfer = new DataTransfer();
-                dataTransfer.items.add(file);
+
+                selectedFiles.forEach(file => {
+                    dataTransfer.items.add(file);
+                });
 
                 imageInput.files = dataTransfer.files;
+            }
 
-                previewImage(file);
+            function selectFallbackPrimary() {
+
+                const firstExisting = existingImageCards.find(card =>
+                    !deletedImageIds.includes(card.dataset.imageId)
+                );
+
+                if (firstExisting) {
+                    primarySelection = {
+                        type: "existing",
+                        id: firstExisting.dataset.imageId
+                    };
+                    return;
+                }
+
+                if (selectedFiles.length > 0) {
+                    primarySelection = {
+                        type: "new",
+                        file: selectedFiles[0]
+                    };
+                    return;
+                }
+
+                primarySelection = null;
+            }
+
+            function updateExistingCards() {
+
+                existingImageCards.forEach(card => {
+
+                    const imageId = card.dataset.imageId;
+                    const isDeleted = deletedImageIds.includes(imageId);
+
+                    card.classList.toggle("rc-gallery-card-deleted", isDeleted);
+
+                    const radio = card.querySelector(".existing-primary-radio");
+                    const removeButton = card.querySelector(".rc-gallery-remove-existing");
+
+                    if (radio) {
+                        radio.disabled = isDeleted;
+                        radio.checked =
+                            !isDeleted &&
+                            primarySelection?.type === "existing" &&
+                            primarySelection.id === imageId;
+                    }
+
+                    if (removeButton) {
+                        removeButton.innerHTML = isDeleted
+                            ? '<i class="bi bi-arrow-counterclockwise me-1"></i>Undo removal'
+                            : '<i class="bi bi-trash3 me-1"></i>Remove image';
+                    }
+
+                    const status = card.querySelector(".rc-gallery-image-status");
+
+                    if (status) {
+                        if (isDeleted) {
+                            status.innerHTML =
+                                '<span class="rc-gallery-deleted-badge">Marked for removal</span>';
+                        }
+                        else if (primarySelection?.type === "existing" &&
+                            primarySelection.id === imageId) {
+                            status.innerHTML =
+                                '<span class="rc-gallery-primary-badge"><i class="bi bi-star-fill me-1"></i>Primary</span>';
+                        }
+                        else {
+                            status.innerHTML =
+                                '<span class="rc-gallery-secondary-badge">Gallery image</span>';
+                        }
+                    }
+                });
+
+                updateExistingImageCount();
+                updatePrimaryFields();
+            }
+
+            function renderNewImages() {
+
+                // Release old preview URLs to avoid unnecessary browser memory usage
+                previewObjectUrls.forEach(url => URL.revokeObjectURL(url));
+                previewObjectUrls = [];
+
+                newGallery.innerHTML = "";
+
+                selectedFiles.forEach((file, index) => {
+
+                    const isPrimary =
+                        primarySelection?.type === "new" &&
+                        primarySelection.file === file;
+
+                    const card = document.createElement("div");
+                    card.className = "rc-gallery-card rc-gallery-new-card";
+
+                    const image = document.createElement("img");
+                    image.alt = file.name;
+                    image.src = URL.createObjectURL(file);
+                    previewObjectUrls.push(image.src);
+
+                    const body = document.createElement("div");
+                    body.className = "rc-gallery-card-body";
+
+                    const status = document.createElement("div");
+                    status.className = "rc-gallery-image-status";
+
+                    status.innerHTML = isPrimary
+                        ? '<span class="rc-gallery-primary-badge"><i class="bi bi-star-fill me-1"></i>Primary</span>'
+                        : '<span class="rc-gallery-secondary-badge">New image</span>';
+
+                    const radioLabel = document.createElement("label");
+                    radioLabel.className = "rc-gallery-radio-label";
+
+                    const radio = document.createElement("input");
+                    radio.type = "radio";
+                    radio.name = "galleryPrimary";
+                    radio.checked = isPrimary;
+
+                    radio.addEventListener("change", function () {
+                        primarySelection = {
+                            type: "new",
+                            file: file
+                        };
+
+                        renderNewImages();
+                        updateExistingCards();
+                    });
+
+                    radioLabel.appendChild(radio);
+                    radioLabel.appendChild(document.createTextNode(" Set as primary"));
+
+                    const fileName = document.createElement("div");
+                    fileName.className = "rc-gallery-file-name";
+                    fileName.textContent = file.name;
+                    fileName.title = file.name;
+
+                    const removeButton = document.createElement("button");
+                    removeButton.type = "button";
+                    removeButton.className = "rc-gallery-remove-existing";
+                    removeButton.innerHTML =
+                        '<i class="bi bi-trash3 me-1"></i>Remove image';
+
+                    removeButton.addEventListener("click", function () {
+                        selectedFiles = selectedFiles.filter(item => item !== file);
+
+                        if (isPrimary) {
+                            selectFallbackPrimary();
+                        }
+
+                        updateFileInput();
+                        renderNewImages();
+                        updateExistingCards();
+                    });
+
+                    body.appendChild(status);
+                    body.appendChild(radioLabel);
+                    body.appendChild(fileName);
+                    body.appendChild(removeButton);
+
+                    card.appendChild(image);
+                    card.appendChild(body);
+
+                    newGallery.appendChild(card);
+                });
+
+                newCountLabel.textContent =
+                    `${selectedFiles.length} new images`;
+
+                updatePrimaryFields();
+            }
+
+            function addFiles(files) {
+
+                const incomingFiles = Array.from(files);
+
+                for (const file of incomingFiles) {
+
+                    if (!allowedTypes.includes(file.type)) {
+                        alert(`${file.name}: Only JPG, JPEG and PNG images are allowed.`);
+                        continue;
+                    }
+
+                    if (file.size > maxFileSize) {
+                        alert(`${file.name}: Image size must not exceed 5MB.`);
+                        continue;
+                    }
+
+                    const alreadyAdded = selectedFiles.some(existing =>
+                        existing.name === file.name &&
+                        existing.size === file.size &&
+                        existing.lastModified === file.lastModified
+                    );
+
+                    if (alreadyAdded) {
+                        continue;
+                    }
+
+                    if (getTotalImageCount() >= maxImages) {
+                        alert("A maximum of 10 images is allowed per cottage.");
+                        break;
+                    }
+
+                    selectedFiles.push(file);
+
+                    if (!primarySelection) {
+                        primarySelection = {
+                            type: "new",
+                            file: file
+                        };
+                    }
+                }
+
+                updateFileInput();
+                renderNewImages();
+                updateExistingCards();
+            }
+
+            // Select multiple images
+            imageInput.addEventListener("change", function () {
+
+                const files = Array.from(this.files);
+
+                // Clear the input before rebuilding its FileList.
+                // This allows the same file to be selected again later.
+                this.value = "";
+
+                addFiles(files);
+            });
+
+            // Select or change an existing primary image
+            existingGallery.addEventListener("change", function (event) {
+
+                const radio = event.target.closest(".existing-primary-radio");
+
+                if (!radio || radio.disabled) {
+                    return;
+                }
+
+                primarySelection = {
+                    type: "existing",
+                    id: radio.dataset.imageId
+                };
+
+                renderNewImages();
+                updateExistingCards();
+            });
+
+            // Remove or restore existing images
+            existingGallery.addEventListener("click", function (event) {
+
+                const button = event.target.closest("[data-remove-existing]");
+
+                if (!button) {
+                    return;
+                }
+
+                const imageId = button.dataset.removeExisting;
+
+                if (deletedImageIds.includes(imageId)) {
+
+                    deletedImageIds = deletedImageIds.filter(id => id !== imageId);
+
+                } else {
+
+                    deletedImageIds.push(imageId);
+
+                    if (primarySelection?.type === "existing" &&
+                        primarySelection.id === imageId) {
+                        selectFallbackPrimary();
+                    }
+                }
+
+                deletedInputs.innerHTML = "";
+
+                deletedImageIds.forEach(id => {
+
+                    const hidden = document.createElement("input");
+                    hidden.type = "hidden";
+                    hidden.name = "ImageIdsToDelete";
+                    hidden.value = id;
+
+                    deletedInputs.appendChild(hidden);
+                });
+
+                updateExistingCards();
+                renderNewImages();
+            });
+
+            // Drag and drop
+            dropZone.addEventListener("dragover", function (event) {
+                event.preventDefault();
+                dropZone.classList.add("rc-gallery-drag-over");
+            });
+
+            dropZone.addEventListener("dragleave", function (event) {
+                event.preventDefault();
+
+                if (!dropZone.contains(event.relatedTarget)) {
+                    dropZone.classList.remove("rc-gallery-drag-over");
+                }
+            });
+
+            dropZone.addEventListener("drop", function (event) {
+                event.preventDefault();
+
+                dropZone.classList.remove("rc-gallery-drag-over");
+
+                addFiles(event.dataTransfer.files);
             });
 
             // Prevent browser opening dropped files outside upload area
@@ -390,6 +770,23 @@
                     event.preventDefault();
                 }
             });
+
+            // Validate the final image selection before submitting
+            form.addEventListener("submit", function (event) {
+
+                if (getTotalImageCount() > maxImages) {
+                    event.preventDefault();
+                    alert("A maximum of 10 images is allowed per cottage.");
+                    return;
+                }
+
+                updateFileInput();
+                updatePrimaryFields();
+            });
+
+            // Initial state
+            updateExistingCards();
+            renderNewImages();
 
         });
     </script>

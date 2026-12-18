@@ -51,16 +51,6 @@ builder.Services.AddAutoMapper(o =>
         .ForMember(dest => dest.PrimaryImageIndex, opt => opt.Ignore());
 });
 
-// Old AutoMapper before multi image upload and edit
-/*
-builder.Services.AddAutoMapper(o =>
-{
-    o.CreateMap<CottageDTO, CottageCreateDTO>().ReverseMap(); // ReverseMap() allows mapping in both directions
-    o.CreateMap<CottageDTO, CottageUpdateDTO>().ReverseMap();
-
-});
-*/
-
 // Register the IHttpContextAccessor service to access the current HTTP context
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

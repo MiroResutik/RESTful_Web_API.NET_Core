@@ -8,7 +8,6 @@
 
     <!-- PAGE HEADER -->
     <div class="create-cottage-header">
-
         <div class="header-icon">
             <i class="bi bi-house-add-fill"></i>
         </div>
@@ -18,28 +17,22 @@
         </span>
 
         <h1>Create New Cottage</h1>
-
         <p>Add a new property to your Royal Cottage collection.</p>
-
         <div class="header-divider"></div>
-
     </div>
 
     <div class="row justify-content-center">
-
         <div class="col-lg-8 col-xl-7">
 
             <div class="create-cottage-card">
 
                 <!-- CARD HEADER -->
                 <div class="card-heading">
-
                     <div>
                         <h4>
                             <i class="bi bi-house-heart me-2"></i>
                             Cottage Details
                         </h4>
-
                         <p>Enter the information for your new cottage below.</p>
                     </div>
 
@@ -47,14 +40,14 @@
                         <i class="bi bi-plus-circle me-1"></i>
                         New Property
                     </span>
-
                 </div>
 
                 <div class="card-content">
 
                     <form asp-action="Create"
                           method="post"
-                          enctype="multipart/form-data">
+                          enctype="multipart/form-data"
+                          id="createCottageForm">
 
                         @Html.AntiForgeryToken()
 
@@ -64,30 +57,23 @@
 
                         <!-- COTTAGE NAME -->
                         <div class="mb-4">
-
                             <label asp-for="Name" class="form-label">
                                 Cottage Name <span class="required">*</span>
                             </label>
 
                             <div class="input-icon-wrapper">
-
                                 <i class="bi bi-house input-icon"></i>
-
                                 <input asp-for="Name"
                                        class="form-control"
                                        placeholder="Enter cottage name" />
-
                             </div>
 
                             <span asp-validation-for="Name"
-                                  class="validation-message">
-                            </span>
-
+                                  class="validation-message"></span>
                         </div>
 
                         <!-- DETAILS -->
                         <div class="mb-4">
-
                             <label asp-for="Details" class="form-label">
                                 Description
                             </label>
@@ -98,125 +84,104 @@
                                       placeholder="Describe the cottage, its facilities and unique features"></textarea>
 
                             <span asp-validation-for="Details"
-                                  class="validation-message">
-                            </span>
-
+                                  class="validation-message"></span>
                         </div>
 
                         <!-- RATE AND OCCUPANCY -->
                         <div class="row">
 
                             <div class="col-md-6 mb-4">
-
                                 <label asp-for="Rate" class="form-label">
                                     Nightly Rate <span class="required">*</span>
                                 </label>
 
                                 <div class="input-group cottage-input-group">
-
                                     <span class="input-group-text">£</span>
-
                                     <input asp-for="Rate"
                                            type="number"
                                            step="0.01"
                                            min="0"
                                            class="form-control"
                                            placeholder="0.00" />
-
                                 </div>
 
                                 <span asp-validation-for="Rate"
-                                      class="validation-message">
-                                </span>
-
+                                      class="validation-message"></span>
                             </div>
 
                             <div class="col-md-6 mb-4">
-
                                 <label asp-for="Occupancy" class="form-label">
                                     Maximum Occupancy
                                 </label>
 
                                 <div class="input-icon-wrapper">
-
                                     <i class="bi bi-people input-icon"></i>
-
                                     <input asp-for="Occupancy"
                                            type="number"
                                            min="1"
                                            class="form-control"
                                            placeholder="Number of guests" />
-
                                 </div>
 
                                 <span asp-validation-for="Occupancy"
-                                      class="validation-message">
-                                </span>
-
+                                      class="validation-message"></span>
                             </div>
 
                         </div>
 
                         <!-- SQUARE METERS -->
                         <div class="mb-4">
-
                             <label asp-for="SqMeters" class="form-label">
                                 Property Size
                             </label>
 
                             <div class="input-icon-wrapper">
-
                                 <i class="bi bi-rulers input-icon"></i>
-
                                 <input asp-for="SqMeters"
                                        type="number"
                                        min="0"
                                        class="form-control"
                                        placeholder="Area in square metres" />
-
                             </div>
 
                             <span asp-validation-for="SqMeters"
-                                  class="validation-message">
-                            </span>
+                                  class="validation-message"></span>
 
                             <small class="form-hint">
                                 Enter the property size in m².
                             </small>
-
                         </div>
 
-                        <!-- IMAGE UPLOAD -->
+                        <!-- MULTIPLE IMAGE UPLOAD -->
                         <div class="rc-create-image-section mb-4">
 
                             <div class="rc-create-image-heading">
-
                                 <div>
                                     <h5>
-                                        <i class="bi bi-cloud-arrow-up me-2"></i>
-                                        Cottage Image
+                                        <i class="bi bi-images me-2"></i>
+                                        Cottage Image Gallery
                                     </h5>
-
                                     <p>
-                                        Upload an image from your computer or provide an image URL.
+                                        Upload multiple photographs of your cottage.
+                                        Choose one as the main display image.
                                     </p>
                                 </div>
 
                                 <span class="rc-create-optional-badge">
                                     Optional
                                 </span>
-
                             </div>
 
-                            <!-- FILE UPLOAD -->
-                            <label for="Image"
-                                   class="rc-create-upload-area"
+                            <!-- MULTIPLE FILE INPUT -->
+                            <label for="Images"
+                                   class="rc-create-upload-area rc-gallery-upload-area"
                                    id="uploadArea">
 
-                                <input type="file"
-                                       id="Image"
-                                       name="Image"
-                                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                <input asp-for="Images"
+                                       type="file"
+                                       id="Images"
+                                       accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                                       multiple
                                        class="d-none" />
 
                                 <div class="rc-create-upload-icon">
@@ -224,58 +189,66 @@
                                 </div>
 
                                 <div class="rc-create-upload-text">
-                                    <strong>Click to upload an image</strong>
-                                    <span>or select a file from your computer</span>
+                                    <strong>Click to upload photographs</strong>
+                                    <span>or drag and drop multiple images here</span>
                                 </div>
 
                                 <small>
-                                    JPG, JPEG, PNG or WebP · Maximum 5 MB
+                                    JPG, JPEG or PNG · Maximum 5 MB per image
                                 </small>
 
                             </label>
 
-                            <div id="selectedFile"
-                                 class="rc-create-selected-file d-none">
+                            <!-- UPLOAD INFORMATION -->
+                            <div class="rc-gallery-upload-info">
+                                <span>
+                                    <i class="bi bi-images me-1"></i>
+                                    Maximum 10 photographs
+                                </span>
+                                <span>
+                                    <i class="bi bi-star me-1"></i>
+                                    Select a primary image
+                                </span>
+                            </div>
 
-                                <div class="rc-create-file-icon">
-                                    <i class="bi bi-file-earmark-image"></i>
-                                </div>
+                            <!-- SELECTED IMAGE COUNT -->
+                            <div id="gallerySummary"
+                                 class="rc-gallery-summary d-none">
 
-                                <div class="rc-create-file-details">
-                                    <strong id="fileName">Image selected</strong>
-                                    <span id="fileSize"></span>
+                                <div>
+                                    <strong id="galleryCount">0 images selected</strong>
+                                    <small id="galleryTotalSize">0 MB total</small>
                                 </div>
 
                                 <button type="button"
-                                        id="removeImage"
-                                        class="rc-create-remove-image"
-                                        title="Remove selected image"
-                                        aria-label="Remove selected image">
-
-                                    <i class="bi bi-x-circle-fill"></i>
-
+                                        id="clearAllImages"
+                                        class="rc-gallery-clear-btn">
+                                    <i class="bi bi-trash3 me-1"></i>
+                                    Remove all
                                 </button>
-
                             </div>
 
-                            <!-- IMAGE PREVIEW -->
-                            <div id="imagePreviewContainer"
-                                 class="rc-create-preview-container d-none">
-
-                                <div class="rc-create-preview-heading">
-                                    <i class="bi bi-eye me-2"></i>
-                                    Image Preview
-                                </div>
-
-                                <img id="imagePreview"
-                                     src=""
-                                     alt="Selected cottage preview" />
-
+                            <!-- IMAGE PREVIEW GRID -->
+                            <div id="galleryPreview"
+                                 class="rc-gallery-preview-grid">
                             </div>
 
+                            <!-- UPLOAD ERROR -->
                             <div id="imageUploadError"
                                  class="rc-create-upload-error d-none"
                                  role="alert">
+                            </div>
+
+                            <!-- PRIMARY IMAGE INDEX -->
+                            <input type="hidden"
+                                   asp-for="PrimaryImageIndex"
+                                   id="PrimaryImageIndex"
+                                   value="0" />
+
+                            <div class="rc-gallery-primary-note">
+                                <i class="bi bi-info-circle me-2"></i>
+                                The primary image will be used as the main cottage
+                                image on your listings.
                             </div>
 
                             <div class="rc-create-image-divider">
@@ -288,23 +261,20 @@
                             </label>
 
                             <div class="input-icon-wrapper">
-
                                 <i class="bi bi-link-45deg input-icon"></i>
 
                                 <input asp-for="ImageUrl"
                                        id="ImageUrl"
                                        class="form-control"
                                        placeholder="https://example.com/image.jpg" />
-
                             </div>
 
                             <span asp-validation-for="ImageUrl"
-                                  class="validation-message">
-                            </span>
+                                  class="validation-message"></span>
 
                             <small class="form-hint">
-                                You can use an existing image URL instead of uploading a file.
-                                An uploaded image takes priority.
+                                Alternatively, enter an existing image URL.
+                                Uploaded photographs take priority.
                             </small>
 
                         </div>
@@ -317,7 +287,9 @@
                                 Cancel
                             </a>
 
-                            <button type="submit" class="btn btn-create">
+                            <button type="submit"
+                                    class="btn btn-create"
+                                    id="createCottageButton">
                                 <i class="bi bi-check-circle me-2"></i>
                                 Create Cottage
                             </button>
@@ -327,24 +299,18 @@
                     </form>
 
                 </div>
-
             </div>
 
             <!-- FOOTER NOTE -->
             <div class="form-footer-note">
-
                 <i class="bi bi-info-circle me-1"></i>
-
                 Fields marked with
                 <span class="required">*</span>
                 are required.
-
             </div>
 
         </div>
-
     </div>
-
 </div>
 
 @section Scripts {
@@ -352,27 +318,29 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
 
-            const imageInput = document.getElementById("Image");
+            const imageInput = document.getElementById("Images");
             const uploadArea = document.getElementById("uploadArea");
-            const selectedFile = document.getElementById("selectedFile");
-            const fileName = document.getElementById("fileName");
-            const fileSize = document.getElementById("fileSize");
-            const imagePreview = document.getElementById("imagePreview");
-            const previewContainer = document.getElementById("imagePreviewContainer");
-            const removeButton = document.getElementById("removeImage");
+            const galleryPreview = document.getElementById("galleryPreview");
+            const gallerySummary = document.getElementById("gallerySummary");
+            const galleryCount = document.getElementById("galleryCount");
+            const galleryTotalSize = document.getElementById("galleryTotalSize");
+            const clearAllButton = document.getElementById("clearAllImages");
             const uploadError = document.getElementById("imageUploadError");
+            const primaryImageIndex = document.getElementById("PrimaryImageIndex");
+            const createForm = document.getElementById("createCottageForm");
 
             const maxFileSize = 5 * 1024 * 1024;
+            const maxFiles = 10;
 
             const allowedTypes = [
                 "image/jpeg",
-                "image/png",
-                "image/webp"
+                "image/png"
             ];
 
-            let previewUrl = null;
+            let selectedFiles = [];
+            let previewUrls = [];
 
             function showError(message) {
                 uploadError.textContent = message;
@@ -384,121 +352,299 @@
                 uploadError.classList.add("d-none");
             }
 
-            function clearPreview() {
-
-                if (previewUrl) {
-                    URL.revokeObjectURL(previewUrl);
-                    previewUrl = null;
-                }
-
-                imageInput.value = "";
-
-                selectedFile.classList.add("d-none");
-                previewContainer.classList.add("d-none");
-
-                imagePreview.src = "";
-
-                uploadArea.classList.remove("d-none");
-
-                clearError();
+            function releasePreviewUrls() {
+                previewUrls.forEach(url => URL.revokeObjectURL(url));
+                previewUrls = [];
             }
 
-            function handleFile(file) {
+            function updateFileInput() {
+
+                const dataTransfer = new DataTransfer();
+
+                selectedFiles.forEach(file => {
+                    dataTransfer.items.add(file);
+                });
+
+                imageInput.files = dataTransfer.files;
+
+                primaryImageIndex.value =
+                    selectedFiles.length > 0
+                        ? Math.min(
+                            Number(primaryImageIndex.value) || 0,
+                            selectedFiles.length - 1)
+                        : 0;
+            }
+
+            function formatSize(bytes) {
+                return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+            }
+
+            function renderGallery() {
+
+                releasePreviewUrls();
+                galleryPreview.innerHTML = "";
+
+                const totalSize = selectedFiles.reduce(
+                    (total, file) => total + file.size, 0);
+
+                gallerySummary.classList.toggle(
+                    "d-none",
+                    selectedFiles.length === 0);
+
+                galleryCount.textContent =
+                    selectedFiles.length + " image" +
+                    (selectedFiles.length === 1 ? "" : "s") +
+                    " selected";
+
+                galleryTotalSize.textContent =
+                    formatSize(totalSize) + " total";
+
+                selectedFiles.forEach((file, index) => {
+
+                    const previewUrl = URL.createObjectURL(file);
+                    previewUrls.push(previewUrl);
+
+                    const card = document.createElement("div");
+                    card.className = "rc-gallery-image-card";
+
+                    const isPrimary =
+                        Number(primaryImageIndex.value) === index;
+
+                    const image = document.createElement("img");
+                    image.src = previewUrl;
+                    image.alt = file.name;
+
+                    const imageNumber = document.createElement("span");
+                    imageNumber.className = "rc-gallery-image-number";
+                    imageNumber.textContent = index + 1;
+
+                    const details = document.createElement("div");
+                    details.className = "rc-gallery-image-details";
+
+                    const name = document.createElement("strong");
+                    name.textContent = file.name;
+                    name.title = file.name;
+
+                    const size = document.createElement("small");
+                    size.textContent = formatSize(file.size);
+
+                    details.appendChild(name);
+                    details.appendChild(size);
+
+                    const actions = document.createElement("div");
+                    actions.className = "rc-gallery-image-actions";
+
+                    const primaryLabel = document.createElement("label");
+                    primaryLabel.className = "rc-gallery-primary-label";
+
+                    const radio = document.createElement("input");
+                    radio.type = "radio";
+                    radio.name = "primaryImageChoice";
+                    radio.value = index;
+                    radio.checked = isPrimary;
+
+                    radio.addEventListener("change", function() {
+                        primaryImageIndex.value = index;
+                        renderGallery();
+                    });
+
+                    const primaryText = document.createElement("span");
+                    primaryText.textContent = "Main image";
+
+                    primaryLabel.appendChild(radio);
+                    primaryLabel.appendChild(primaryText);
+
+                    const removeButton = document.createElement("button");
+                    removeButton.type = "button";
+                    removeButton.className = "rc-gallery-remove-btn";
+                    removeButton.innerHTML =
+                        '<i class="bi bi-trash3"></i>';
+                    removeButton.title = "Remove image";
+                    removeButton.setAttribute(
+                        "aria-label",
+                        "Remove " + file.name);
+
+                    removeButton.addEventListener("click", function() {
+                        removeImage(index);
+                    });
+
+                    actions.appendChild(primaryLabel);
+                    actions.appendChild(removeButton);
+
+                    card.appendChild(image);
+                    card.appendChild(imageNumber);
+                    card.appendChild(details);
+                    card.appendChild(actions);
+
+                    if (isPrimary) {
+                        card.classList.add("rc-gallery-primary");
+                    }
+
+                    galleryPreview.appendChild(card);
+                });
+
+                updateFileInput();
+            }
+
+            function addFiles(files) {
 
                 clearError();
 
-                if (!file) {
+                const incomingFiles = Array.from(files);
+
+                if (selectedFiles.length + incomingFiles.length > maxFiles) {
+                    showError("You can select a maximum of 10 images.");
                     return;
                 }
 
-                if (!allowedTypes.includes(file.type)) {
-                    imageInput.value = "";
-                    showError("Please select a JPG, PNG or WebP image.");
-                    return;
+                for (const file of incomingFiles) {
+
+                    if (!allowedTypes.includes(file.type)) {
+                        showError(
+                            file.name +
+                            " is not a supported image. Please use JPG or PNG.");
+                        return;
+                    }
+
+                    if (file.size > maxFileSize) {
+                        showError(
+                            file.name +
+                            " exceeds the maximum file size of 5 MB.");
+                        return;
+                    }
+
+                    if (file.size === 0) {
+                        showError(file.name + " is an empty file.");
+                        return;
+                    }
                 }
 
-                if (file.size > maxFileSize) {
-                    imageInput.value = "";
-                    showError("The image must not exceed 5 MB.");
-                    return;
+                // Add files without adding the same file twice.
+                incomingFiles.forEach(file => {
+
+                    const alreadyAdded = selectedFiles.some(existing =>
+                        existing.name === file.name &&
+                        existing.size === file.size &&
+                        existing.lastModified === file.lastModified);
+
+                    if (!alreadyAdded) {
+                        selectedFiles.push(file);
+                    }
+                });
+
+                if (selectedFiles.length > 0 &&
+                    selectedFiles.length === incomingFiles.length) {
+                    primaryImageIndex.value = 0;
                 }
 
-                if (previewUrl) {
-                    URL.revokeObjectURL(previewUrl);
-                }
-
-                previewUrl = URL.createObjectURL(file);
-
-                fileName.textContent = file.name;
-                fileSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + " MB";
-
-                imagePreview.src = previewUrl;
-
-                uploadArea.classList.add("d-none");
-                selectedFile.classList.remove("d-none");
-                previewContainer.classList.remove("d-none");
-
+                renderGallery();
             }
 
-            imageInput.addEventListener("change", function () {
-                handleFile(this.files[0]);
+            function removeImage(index) {
+
+                selectedFiles.splice(index, 1);
+
+                let currentPrimary = Number(primaryImageIndex.value);
+
+                if (currentPrimary === index) {
+                    currentPrimary = 0;
+                } else if (currentPrimary > index) {
+                    currentPrimary--;
+                }
+
+                primaryImageIndex.value = currentPrimary;
+
+                clearError();
+                renderGallery();
+            }
+
+            function clearAllImages() {
+
+                selectedFiles = [];
+                primaryImageIndex.value = 0;
+
+                clearError();
+                renderGallery();
+            }
+
+            imageInput.addEventListener("change", function() {
+
+                addFiles(this.files);
+
+                // Allow selecting the same file again.
+                this.value = "";
             });
 
-            removeButton.addEventListener("click", function () {
-                clearPreview();
-            });
+            clearAllButton.addEventListener("click", clearAllImages);
 
-            // Drag and drop support
+            // Drag and drop
             ["dragenter", "dragover"].forEach(eventName => {
 
-                uploadArea.addEventListener(eventName, function (event) {
+                uploadArea.addEventListener(eventName, function(event) {
 
                     event.preventDefault();
                     event.stopPropagation();
 
                     uploadArea.classList.add("rc-create-upload-active");
-
                 });
-
             });
 
             ["dragleave", "drop"].forEach(eventName => {
 
-                uploadArea.addEventListener(eventName, function (event) {
+                uploadArea.addEventListener(eventName, function(event) {
 
                     event.preventDefault();
                     event.stopPropagation();
 
                     uploadArea.classList.remove("rc-create-upload-active");
-
                 });
-
             });
 
-            uploadArea.addEventListener("drop", function (event) {
+            uploadArea.addEventListener("drop", function(event) {
 
-                const files = event.dataTransfer.files;
+                if (event.dataTransfer.files.length > 0) {
+                    addFiles(event.dataTransfer.files);
+                }
+            });
 
-                if (!files.length) {
+            // Validate before submitting.
+            createForm.addEventListener("submit", function(event) {
+
+                clearError();
+
+                if (selectedFiles.length > maxFiles) {
+                    event.preventDefault();
+                    showError("You can upload a maximum of 10 images.");
                     return;
                 }
 
-                imageInput.files = files;
-                handleFile(files[0]);
+                for (const file of selectedFiles) {
 
-            });
+                    if (!allowedTypes.includes(file.type) ||
+                        file.size > maxFileSize ||
+                        file.size === 0) {
 
-            // Clean up preview URL
-            window.addEventListener("beforeunload", function () {
-
-                if (previewUrl) {
-                    URL.revokeObjectURL(previewUrl);
+                        event.preventDefault();
+                        showError("Please check the selected image files.");
+                        return;
+                    }
                 }
 
+                updateFileInput();
+
+                // Prevent accidental double submission.
+                const submitButton =
+                    document.getElementById("createCottageButton");
+
+                submitButton.disabled = true;
+                submitButton.innerHTML =
+                    '<span class="spinner-border spinner-border-sm me-2"></span>' +
+                    'Creating Cottage...';
             });
 
+            window.addEventListener("beforeunload", releasePreviewUrls);
+
+            renderGallery();
         });
     </script>
 }
-
-

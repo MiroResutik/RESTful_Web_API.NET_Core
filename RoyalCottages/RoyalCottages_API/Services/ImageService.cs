@@ -75,6 +75,43 @@ namespace RoyalCottages_API.Services
             }
         }
 
+        // Old Method
+        /*
+        public async Task<bool> DeleteImageAsync(string imageUrl)
+        {
+            // Check if the image URL is null or empty
+            if (string.IsNullOrEmpty(imageUrl))
+            {
+                return false;
+            }
+            try
+            {
+                
+                // Get the file name from the image URL
+                var fileName = Path.GetFileName(imageUrl);
+
+                // Combine the web root path with the image folder and file name to get the full file path
+                var filePath = Path.Combine(_webHostEnvironment.WebRootPath, "images", "cottages", fileName);
+
+                // Check if the file exists and delete it asynchronously
+                if (File.Exists(filePath))
+                {
+                    await Task.Run(() => File.Delete(filePath));
+                    
+                }
+
+                return false;
+
+
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+        */
+
         // Method to upload an image asynchronously and return its URL
         public async Task<string> UploadImageAsync(IFormFile file)
         {

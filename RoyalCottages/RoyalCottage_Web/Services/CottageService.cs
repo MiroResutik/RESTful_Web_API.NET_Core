@@ -8,7 +8,7 @@ namespace RoyalCottage_Web.Services
     public class CottageService : BaseService, ICottageService
     {
         // Private field to hold the base URL for the Cottage API
-        private readonly string _cottageUrl;
+        //private readonly string _cottageUrl;
 
         // Constant string to define the API endpoint for cottages
         private const string APIEndpoint = $"/api/{SD.CurrentAPIVersion}/cottage";

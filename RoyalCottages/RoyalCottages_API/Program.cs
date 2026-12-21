@@ -177,6 +177,30 @@ builder.Services.AddAutoMapper(o =>
     o.CreateMap<CottageAmenitiesDTO, CottageAmenities>();
 });
 
+// Old AutoMapper
+/*
+builder.Services.AddAutoMapper(o =>
+{
+    o.CreateMap<Cottage, CottageCreateDTO>()
+        .ReverseMap()
+        .ForMember(dest => dest.Images, opt => opt.Ignore()); o.CreateMap<Cottage, CottageUpdateDTO>().ReverseMap();
+    o.CreateMap<Cottage, CottageUpdateDTO>()
+    .ReverseMap()
+    .ForMember(dest => dest.Images, opt => opt.Ignore());
+    o.CreateMap<Cottage, CottageDTO>().ReverseMap();
+    o.CreateMap<CottageUpdateDTO, CottageDTO>().ReverseMap();
+    //o.CreateMap<User, UserDTO>().ReverseMap(); 
+    o.CreateMap<ApplicationUser, UserDTO>().ReverseMap();
+    o.CreateMap<CottageAmenities, CottageAmenitiesCreateDTO>().ReverseMap();
+    o.CreateMap<CottageAmenities, CottageAmenitiesUpdateDTO>().ReverseMap();
+    o.CreateMap<CottageAmenities, CottageAmenitiesDTO>()
+    .ForMember(destination => destination.CottageName, opt => opt.MapFrom(src => src.Cottage != null ? src.Cottage.Name : null));
+    o.CreateMap<CottageAmenitiesDTO, CottageAmenities>();
+    o.CreateMap<CottageImage, CottageImageDTO>().ReverseMap();
+
+});
+*/
+
 // Add AuthService for authentication and authorization
 builder.Services.AddScoped<IAuthService, AuthService>();
 

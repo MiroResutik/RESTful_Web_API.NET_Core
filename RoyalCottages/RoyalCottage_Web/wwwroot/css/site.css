@@ -4740,3 +4740,155 @@ textarea.form-control {
 /* =========================================
    EDIT COTTAGE - IMAGE GALLERY     END
 ========================================= */
+
+/* =========================================================
+   ROYAL COTTAGE - HOME COTTAGE IMAGE GALLERY
+========================================================= */
+
+.rc-home-gallery {
+    position: relative;
+    isolation: isolate;
+}
+
+.rc-home-gallery-image {
+    display: block;
+}
+
+/* Navigation arrows */
+
+.rc-home-gallery-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .65);
+    border-radius: 50%;
+    background: rgba(23, 37, 84, .65);
+    color: #fff;
+    font-size: 1.15rem;
+    cursor: pointer;
+    opacity: .85;
+    transform: translateY(-50%);
+    backdrop-filter: blur(6px);
+    transition: all .25s ease;
+}
+
+.rc-home-gallery-prev {
+    left: 14px;
+}
+
+.rc-home-gallery-next {
+    right: 14px;
+}
+
+.rc-home-gallery-arrow:hover,
+.rc-home-gallery-arrow:focus-visible {
+    background: var(--cottage-teal, #14b8a6);
+    border-color: var(--cottage-teal, #14b8a6);
+    color: #fff;
+    opacity: 1;
+    outline: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .2);
+}
+
+.rc-home-gallery-arrow:active {
+    transform: translateY(-50%) scale(.94);
+}
+
+/* Image counter */
+
+.rc-home-gallery-counter {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 20px;
+    background: rgba(23, 37, 84, .72);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+}
+
+    .rc-home-gallery-counter i {
+        color: var(--cottage-teal-light, #5eead4);
+        margin-right: 3px;
+    }
+
+/* Browse hint */
+
+/* Browse hint */
+.rc-home-gallery-hint {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    bottom: auto;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: rgba(23, 37, 84, .65);
+    color: rgba(255, 255, 255, .95);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .3px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+}
+
+    .rc-home-gallery-hint i {
+        color: var(--cottage-teal-light, #5eead4);
+        font-size: .95rem;
+    }
+
+/* Smooth image transition */
+
+.rc-home-gallery-image {
+    transition: opacity .2s ease, transform .7s ease;
+}
+
+@media (max-width: 576px) {
+    .rc-home-gallery-arrow {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+    }
+
+    .rc-home-gallery-prev {
+        left: 9px;
+    }
+
+    .rc-home-gallery-next {
+        right: 9px;
+    }
+
+    .rc-home-gallery-counter {
+        right: 12px;
+        bottom: 12px;
+        padding: 6px 9px;
+    }
+
+    .rc-home-gallery-hint {
+        top: 12px;
+        left: 12px;
+        bottom: auto;
+        font-size: .67rem;
+    }
+}
+
+/* =========================================================
+   ROYAL COTTAGE - HOME COTTAGE IMAGE GALLERY END
+========================================================= */

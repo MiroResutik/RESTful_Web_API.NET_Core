@@ -10,7 +10,9 @@
     var startingRate = totalCottages > 0 ? cottages.Min(c => c.Rate) : 0;
     var maxOccupancy = totalCottages > 0 ? cottages.Max(c => c.Occupancy) : 0;
     var totalSqMeters = cottages.Sum(c => c.SqMeters);
+
 }
+
 
 <!-- Hero Carousel -->
 <section id="royalCottageCarousel"
@@ -246,19 +248,68 @@
 
             @foreach (var cottage in cottages)
             {
+                var galleryImages = cottage.Images?
+                    .Where(image => !string.IsNullOrWhiteSpace(image.ImageUrl))
+                    .OrderByDescending(image => image.IsPrimary)
+                    .ThenBy(image => image.DisplayOrder)
+                    .Select(image => SD.GetImageUrl(image.ImageUrl))
+                    .ToList() ?? new List<string>();
+
+                // Legacy fallback for cottages without gallery records.
+                if (!galleryImages.Any() &&
+                    !string.IsNullOrWhiteSpace(cottage.ImageUrl))
+                {
+                    galleryImages.Add(SD.GetImageUrl(cottage.ImageUrl));
+                }
+
                 <div class="col">
 
                     <article class="rc-cottage-card h-100">
 
-                        <!-- Image -->
-                        <div class="rc-cottage-image-wrapper">
+                        
+                        <!-- Cottage Image Gallery -->
+                        <div class="rc-cottage-image-wrapper rc-home-gallery"
+                             data-gallery-images="@System.Text.Json.JsonSerializer.Serialize(galleryImages)">
 
-                            @if (!string.IsNullOrWhiteSpace(cottage.ImageUrl))
+                            @if (galleryImages.Any())
                             {
-                                <img src="@SD.GetImageUrl(cottage.ImageUrl)"
+                                <img src="@galleryImages[0]"
                                      alt="@cottage.Name"
-                                     class="rc-cottage-image"
+                                     class="rc-cottage-image rc-home-gallery-image"
                                      loading="lazy" />
+
+                                @if (galleryImages.Count > 1)
+                                {
+                                    <!-- Previous Image -->
+                                    <button type="button"
+                                            class="rc-home-gallery-arrow rc-home-gallery-prev"
+                                            aria-label="Previous image">
+
+                                        <i class="bi bi-chevron-left"></i>
+                                    </button>
+
+                                    <!-- Next Image -->
+                                    <button type="button"
+                                            class="rc-home-gallery-arrow rc-home-gallery-next"
+                                            aria-label="Next image">
+
+                                        <i class="bi bi-chevron-right"></i>
+                                    </button>
+
+                                    <!-- Image Counter -->
+                                    <div class="rc-home-gallery-counter">
+                                        <i class="bi bi-images"></i>
+                                        <span class="rc-home-gallery-current">1</span>
+                                        /
+                                        <span class="rc-home-gallery-total">@galleryImages.Count</span>
+                                    </div>
+
+                                    <!-- Scroll Hint -->
+                                    <div class="rc-home-gallery-hint">
+                                        <i class="bi bi-arrow-left-right"></i>
+                                        Browse photos
+                                    </div>
+                                }
                             }
                             else
                             {
@@ -450,3 +501,57 @@
     }
 
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        document.querySelectorAll(".rc-home-gallery").forEach(gallery => {
+
+            const image = gallery.querySelector(".rc-home-gallery-image");
+            const previousButton = gallery.querySelector(".rc-home-gallery-prev");
+            const nextButton = gallery.querySelector(".rc-home-gallery-next");
+            const currentCounter = gallery.querySelector(".rc-home-gallery-current");
+
+            if (!image || !previousButton || !nextButton) {
+                return;
+            }
+
+            let images = [];
+
+            try {
+                images = JSON.parse(gallery.dataset.galleryImages || "[]");
+            }
+            catch (error) {
+                console.error("Unable to load cottage gallery images.", error);
+                return;
+            }
+
+            if (images.length <= 1) {
+                return;
+            }
+
+            let currentIndex = 0;
+
+            function showImage(index) {
+
+                currentIndex = (index + images.length) % images.length;
+
+                image.src = images[currentIndex];
+
+                if (currentCounter) {
+                    currentCounter.textContent = currentIndex + 1;
+                }
+            }
+
+            previousButton.addEventListener("click", function () {
+                showImage(currentIndex - 1);
+            });
+
+            nextButton.addEventListener("click", function () {
+                showImage(currentIndex + 1);
+            });
+
+        });
+
+    });
+</script>

@@ -12,11 +12,17 @@ using RoyalCottages_API.Services;
 using RoyalCottages_API.Services.IServices;
 using Scalar.AspNetCore;
 using System.Text;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Get the secret key from the configuration for JWT token generation and validation
-var key = Encoding.ASCII.GetBytes(builder.Configuration.GetSection("JwtSettings")["Secret"]);
+var secret = builder.Configuration.GetSection("JwtSettings")["Secret"];
+if (string.IsNullOrEmpty(secret)) throw new InvalidOperationException("JwtSecret not configured");
+var key = Encoding.ASCII.GetBytes(secret);
+
+// OLD// Get the secret key from the configuration for JWT token generation and validation
+//var key = Encoding.ASCII.GetBytes(builder.Configuration.GetSection("JwtSettings")["Secret"]);
 
 // Add services to the container.
 
@@ -155,10 +161,13 @@ builder.Services.AddAutoMapper(o =>
     o.CreateMap<CottageDTO, CottageUpdateDTO>()
         .ForMember(dest => dest.ExistingImages,opt => opt.MapFrom(src => src.Images))
         .ForMember(dest => dest.Images,opt => opt.Ignore())
-        .ForMember(dest => dest.Image,opt => opt.Ignore());
+        .ForMember(dest => dest.Image,opt => opt.Ignore())
+        .ForMember(dest => dest.AmenitiesJson,opt => opt.MapFrom(src =>
+                JsonSerializer.Serialize(src.Amenities)));
 
     // Cottage response mappings
-    o.CreateMap<Cottage, CottageDTO>();
+    o.CreateMap<Cottage, CottageDTO>()
+        .ForMember(dest => dest.Amenities,opt => opt.MapFrom(src => src.Amenities));
     o.CreateMap<CottageImage, CottageImageDTO>();
 
     // User mappings
@@ -169,37 +178,11 @@ builder.Services.AddAutoMapper(o =>
     o.CreateMap<CottageAmenities, CottageAmenitiesUpdateDTO>().ReverseMap();
 
     o.CreateMap<CottageAmenities, CottageAmenitiesDTO>()
-        .ForMember(
-            dest => dest.CottageName,
-            opt => opt.MapFrom(src =>
+        .ForMember(dest => dest.CottageName,opt => opt.MapFrom(src =>
                 src.Cottage != null ? src.Cottage.Name : null));
 
     o.CreateMap<CottageAmenitiesDTO, CottageAmenities>();
 });
-
-// Old AutoMapper
-/*
-builder.Services.AddAutoMapper(o =>
-{
-    o.CreateMap<Cottage, CottageCreateDTO>()
-        .ReverseMap()
-        .ForMember(dest => dest.Images, opt => opt.Ignore()); o.CreateMap<Cottage, CottageUpdateDTO>().ReverseMap();
-    o.CreateMap<Cottage, CottageUpdateDTO>()
-    .ReverseMap()
-    .ForMember(dest => dest.Images, opt => opt.Ignore());
-    o.CreateMap<Cottage, CottageDTO>().ReverseMap();
-    o.CreateMap<CottageUpdateDTO, CottageDTO>().ReverseMap();
-    //o.CreateMap<User, UserDTO>().ReverseMap(); 
-    o.CreateMap<ApplicationUser, UserDTO>().ReverseMap();
-    o.CreateMap<CottageAmenities, CottageAmenitiesCreateDTO>().ReverseMap();
-    o.CreateMap<CottageAmenities, CottageAmenitiesUpdateDTO>().ReverseMap();
-    o.CreateMap<CottageAmenities, CottageAmenitiesDTO>()
-    .ForMember(destination => destination.CottageName, opt => opt.MapFrom(src => src.Cottage != null ? src.Cottage.Name : null));
-    o.CreateMap<CottageAmenitiesDTO, CottageAmenities>();
-    o.CreateMap<CottageImage, CottageImageDTO>().ReverseMap();
-
-});
-*/
 
 // Add AuthService for authentication and authorization
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -233,7 +216,7 @@ if (app.Environment.IsDevelopment())
             var versionNumber = description.ApiVersion.ToString();
             var displayName = $"Demo API -- {versionNumber}";
 
-            var isDefault = description.ApiVersion.Equals(new ApiVersion(2.0));
+            var isDefault = description.ApiVersion.Equals(new ApiVersion(3.0));
 
             option.AddDocument(versionName, displayName, $"/openapi/{versionName}.json", isDefault);
 

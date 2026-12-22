@@ -3,6 +3,7 @@ using RoyalCottage_DTO;
 using RoyalCottage_Web;
 using RoyalCottage_Web.Services;
 using RoyalCottage_Web.Services.IServices;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +25,6 @@ builder.Services.AddSession(option =>
 });
 
 // Register AutoMapper with the specified mappings
-
 builder.Services.AddAutoMapper(o =>
 {
     // Create Cottage mappings
@@ -39,27 +39,23 @@ builder.Services.AddAutoMapper(o =>
     o.CreateMap<CottageDTO, CottageUpdateDTO>()
         .ForMember(dest => dest.Image, opt => opt.Ignore())
         .ForMember(dest => dest.Images, opt => opt.Ignore())
-        .ForMember(dest => dest.ExistingImages,
-            opt => opt.MapFrom(src => src.Images))
+        .ForMember(dest => dest.ExistingImages,opt => opt.MapFrom(src => src.Images))
         .ForMember(dest => dest.ImageIdsToDelete, opt => opt.Ignore())
-        .ForMember(dest => dest.PrimaryImageId,
-            opt => opt.MapFrom(src =>
+        .ForMember(dest => dest.PrimaryImageId,opt => opt.MapFrom(src =>
                 src.Images
                     .Where(image => image.IsPrimary)
                     .Select(image => (int?)image.Id)
                     .FirstOrDefault()))
-        .ForMember(dest => dest.PrimaryImageIndex, opt => opt.Ignore());
+        .ForMember(dest => dest.PrimaryImageIndex, opt => opt.Ignore())
+        .ForMember(dest => dest.AmenitiesJson,opt => opt.MapFrom(src =>
+                JsonSerializer.Serialize(
+                    src.Amenities ?? new List<CottageAmenitiesDTO>(),
+                    new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy =
+                            JsonNamingPolicy.CamelCase
+                    })));
 });
-
-// Old AutoMapper before multi image upload and edit
-/*
-builder.Services.AddAutoMapper(o =>
-{
-    o.CreateMap<CottageDTO, CottageCreateDTO>().ReverseMap(); // ReverseMap() allows mapping in both directions
-    o.CreateMap<CottageDTO, CottageUpdateDTO>().ReverseMap();
-
-});
-*/
 
 // Register the IHttpContextAccessor service to access the current HTTP context
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -73,15 +69,18 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 // Retrieve the CottageAPI URL from the configuration settings and assign it to the static property SD.APIBaseUrl
-SD.APIBaseUrl = builder.Configuration.GetValue<string>("ServiceUrl:CottageAPI");
+var cottageAPIUrl = builder.Configuration["ServiceUrl:CottageAPI"]
+    ?? throw new InvalidOperationException("Configuration value 'ServiceUrl:CottageAPI' is missing.");
+
+SD.APIBaseUrl = cottageAPIUrl;
+
+//OLD// Retrieve the CottageAPI URL from the configuration settings and assign it to the static property SD.APIBaseUrl
+//SD.APIBaseUrl = builder.Configuration.GetValue<string>("ServiceUrl:CottageAPI");
 
 // Register the CottageService with the dependency injection container
 builder.Services.AddHttpClient("RoyalCottageAPI", client =>
 {
-    // Retrieve the CottageAPI URL from the configuration settings
-    var cottageAPIUrl = SD.APIBaseUrl;
-
-    // Set the base address for the HttpClient to the CottageAPI URL
+    // Set the base address for the HttpClient to the API URL
     client.BaseAddress = new Uri(cottageAPIUrl);
 
     // Add the "Accept" header to indicate that the client expects JSON responses

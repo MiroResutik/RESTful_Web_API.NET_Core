@@ -26,5 +26,8 @@ namespace RoyalCottage_DTO
         // Index of the uploaded image to use as the primary image
         public int PrimaryImageIndex { get; set; } = 0;
 
+        // Amenities submitted as JSON through multipart/form-data
+        public string AmenitiesJson { get; set; } = "[]";
+
     }
 }

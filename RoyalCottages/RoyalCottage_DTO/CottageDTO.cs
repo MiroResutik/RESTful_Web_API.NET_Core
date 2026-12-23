@@ -18,5 +18,8 @@ namespace RoyalCottage_DTO
         // Complete cottage image gallery
         public List<CottageImageDTO> Images { get; set; } = new();
 
+        // Cottage amenities
+        public List<CottageAmenitiesDTO> Amenities { get; set; } = new();
+
     }
 }

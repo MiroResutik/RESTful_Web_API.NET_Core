@@ -34,5 +34,8 @@ namespace RoyalCottage_DTO
         public int? PrimaryImageIndex { get; set; }
 
         public List<CottageImageDTO> ExistingImages { get; set; } = new();
+
+        // Amenities submitted as JSON through multipart/form-data
+        public string AmenitiesJson { get; set; } = "[]";
     }
 }

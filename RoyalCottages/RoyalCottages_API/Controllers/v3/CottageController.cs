@@ -9,6 +9,7 @@ using RoyalCottages_API.Data;
 using RoyalCottages_API.Models;
 using RoyalCottages_API.Services.IServices;
 using System.Collections;
+using System.Text.Json;
 
 namespace RoyalCottages_API.Controllers.v3
 {
@@ -52,12 +53,12 @@ namespace RoyalCottages_API.Controllers.v3
             if (pageSize < 1) pageSize = 20; // Ensure that the page size is at least 1
             if (pageSize > 100) pageSize = 100; // Ensure that the page size does not exceed 100
 
-            // Get all cottages from the database using linq query operation
+            // Start building the query for cottages, including related images and amenities
             var cottagesQuery = _db.Cottage
                 .Include(c => c.Images)
+                .Include(c => c.Amenities)
                 .AsQueryable();
-            // var cottagesQuery = _db.Cottage.AsQueryable(); // Old query
-
+            
             // Apply filtering based on the filterBy and filterQuery parameters if they are provided
             if (!string.IsNullOrEmpty(filterQuery) && (!string.IsNullOrEmpty(filterBy)))
             {
@@ -209,17 +210,18 @@ namespace RoyalCottages_API.Controllers.v3
         {
             try
             {
+                // Validate the ID parameter to ensure it is greater than 0
                 if (id <= 0)
                 {
                     return NotFound(ApiResponse<object>.NotFound("Cottage ID must be greater than 0"));
 
                 }
 
-                // Get cottage by ID using linq query operation and include Images
+                // Retrieve the cottage from the database by ID, including related images and amenities
                 var cottage = await _db.Cottage
                     .Include(c => c.Images)
+                    .Include(c => c.Amenities)
                     .FirstOrDefaultAsync(x => x.Id == id);
-                //var cottage = await _db.Cottage.FirstOrDefaultAsync(x => x.Id == id); // Old Query
 
                 // Check if cottage is populated
                 if (cottage == null)
@@ -275,6 +277,14 @@ namespace RoyalCottages_API.Controllers.v3
                             $"A Cottage with the name '{cottageDTO.Name}' already exists."));
                 }
 
+                // Read and validate the submitted amenities.
+                if (!TryGetAmenities(cottageDTO.AmenitiesJson, out var submittedAmenities))
+                {
+                    return BadRequest(
+                        ApiResponse<object>.BadRequest(
+                            "The submitted amenities are invalid. Please check the amenity names and try again."));
+                }
+
                 // Support the new multiple-image property.
                 // Retain the old single-image property for backward compatibility.
                 var imageFiles = cottageDTO.Images?
@@ -319,10 +329,24 @@ namespace RoyalCottages_API.Controllers.v3
                 // Map cottage details.
                 var cottage = _mapper.Map<Cottage>(cottageDTO);
 
-                // Avoid mapping upload properties into the entity.
+                // Initialize the image and amenity collections.
                 cottage.Images = new List<CottageImage>();
+                cottage.Amenities = new List<CottageAmenities>();
+
                 cottage.CreatedDate = DateTime.UtcNow;
                 cottage.UpdatedDate = null;
+
+                // Add the submitted amenities to the cottage.
+                foreach (var amenityDTO in submittedAmenities)
+                {
+                    cottage.Amenities.Add(new CottageAmenities
+                    {
+                        Name = amenityDTO.Name,
+                        Description = amenityDTO.Description,
+                        CreatedDate = DateTime.UtcNow,
+                        Cottage = cottage
+                    });
+                }
 
                 // Begin a database transaction to ensure atomicity of the operation.
                 await using var transaction =
@@ -420,68 +444,6 @@ namespace RoyalCottages_API.Controllers.v3
             }
         }
 
-        //Old Endpoint to create Cottage
-        /*
-        [HttpPost]
-        [Consumes("multipart/form-data")] // Specify that the endpoint consumes multipart/form-data for file uploads
-        //[Authorize(Roles = "Admin")] // Authorize attribute to restrict access to users with the "Customer" or "Admin" roles
-        [ProducesResponseType(typeof(ApiResponse<CottageDTO>), StatusCodes.Status201Created)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status500InternalServerError)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<ApiResponse<CottageDTO>>> CreateCottage([FromForm]CottageCreateDTO cottageDTO)
-        {
-            try
-            {
-                if (cottageDTO == null)
-                {
-                    return BadRequest(ApiResponse<object>.BadRequest("Cottage data is required"));
-
-                }
-                // Check for duplicate cottage name (case-insensitive) excluding the current cottage being updated
-                var duplicateCottage = await _db.Cottage.FirstOrDefaultAsync(v => v.Name.ToLower() == cottageDTO.Name.ToLower());
-
-                // Check if a duplicate cottage exists
-                if (duplicateCottage != null)
-                {
-                    return Conflict(ApiResponse<object>.Conflict($"A Cottage with the name '{cottageDTO.Name}' already exists!!!"));
-                }
-
-                // Convert to cottage object for _db
-                Cottage cottage = _mapper.Map<Cottage>(cottageDTO);
-
-                // Validate the image file if it is provided in the request
-                if (cottageDTO.Image != null)
-                {
-                    // Validate the image file using the _imageService.ValidateImage method
-                    if (!_imageService.ValidateImage(cottageDTO.Image))
-                    {
-                        return BadRequest(ApiResponse<object>.BadRequest("Invalid image file. Allowed formats: jpg, jpeg, png. Max size 5MB"));
-                    }
-
-                    // Upload the image file using the _imageService.UploadImageAsync method and set the ImageUrl property of the cottage object
-                    cottage.ImageUrl = await _imageService.UploadImageAsync(cottageDTO.Image);
-                }
-
-                // Create Cottage and send it and save it in DB
-                await _db.Cottage.AddAsync(cottage);
-                await _db.SaveChangesAsync();
-
-                // Return the created cottage with a 201 status code and a success message
-                var response = ApiResponse<CottageDTO>.CreatedAt(_mapper.Map<CottageDTO>(cottage), "Cottage created successfully");
-
-                // Return the created cottage with a 201 status code and the location of the new resource
-                return CreatedAtAction(nameof(GetCottageById), new { id = cottage.Id }, response);
-
-            }
-            catch (Exception ex)
-            {
-                var errorResponse = ApiResponse<object>.Error(500, "An error occurred while creating cottage", ex.Message);
-                return StatusCode(500, errorResponse);
-            }
-        }
-        */
-
         // Endpoint to update Cottage and manage its image gallery
         [HttpPut("{id:int}")]
         [Consumes("multipart/form-data")]
@@ -521,6 +483,7 @@ namespace RoyalCottages_API.Controllers.v3
                 // 2. Load the existing cottage and its image gallery
                 var existingCottage = await _db.Cottage
                     .Include(c => c.Images)
+                    .Include(c => c.Amenities)
                     .FirstOrDefaultAsync(c => c.Id == id);
 
                 if (existingCottage == null)
@@ -544,6 +507,13 @@ namespace RoyalCottages_API.Controllers.v3
                             $"A cottage with the name '{cottageName}' already exists."));
                 }
 
+                // Read and validate the submitted amenities.
+                if (!TryGetAmenities(cottageDTO.AmenitiesJson, out var submittedAmenities))
+                {
+                    return BadRequest(
+                        ApiResponse<object>.BadRequest(
+                            "The submitted amenities are invalid. Please check the amenity names and try again."));
+                }
                 // 4. Collect uploaded images.
                 // Support the old single Image property for backward compatibility.
                 var imageFiles = cottageDTO.Images?
@@ -637,6 +607,26 @@ namespace RoyalCottages_API.Controllers.v3
                 existingCottage.SqMeters = cottageDTO.SqMeters;
                 existingCottage.Occupancy = cottageDTO.Occupancy;
                 existingCottage.UpdatedDate = DateTime.UtcNow;
+
+                // Replace the existing cottage amenities.
+                var existingAmenities = existingCottage.Amenities?.ToList()
+                    ?? new List<CottageAmenities>();
+
+                _db.CottageAmenities.RemoveRange(existingAmenities);
+
+                existingCottage.Amenities = new List<CottageAmenities>();
+
+                foreach (var amenityDTO in submittedAmenities)
+                {
+                    existingCottage.Amenities.Add(new CottageAmenities
+                    {
+                        Name = amenityDTO.Name,
+                        Description = amenityDTO.Description,
+                        CottageId = existingCottage.Id,
+                        CreatedDate = DateTime.UtcNow,
+                        Cottage = existingCottage
+                    });
+                }
 
                 // 12. Remove selected images from the gallery
                 var deletedImageUrls = new List<string>();
@@ -785,99 +775,6 @@ namespace RoyalCottages_API.Controllers.v3
             }
         }
 
-        //Old Endpoint to update Cottage
-        /*
-        [HttpPut("{id:int}")]
-        [Consumes("multipart/form-data")] // Specify that the endpoint consumes multipart/form-data for file uploads
-        //[Authorize(Roles = "Admin")] // Authorize attribute to restrict access to users with the "Customer" or "Admin" roles
-        [ProducesResponseType(typeof(ApiResponse<CottageDTO>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status500InternalServerError)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<ApiResponse<CottageDTO>>> UpdateCottage(int id,[FromForm] CottageUpdateDTO cottageDTO)
-        {
-            try
-            {
-                if (cottageDTO == null)
-                {
-                    return BadRequest(ApiResponse<object>.BadRequest("Cottage data is required"));
-
-                }
-                // Check if the ID in the URL matches the ID in the request body
-                if (id != cottageDTO.Id)
-                {
-                    return BadRequest(ApiResponse<object>.BadRequest("Cottage ID in URL does not match Cottage ID in request body!!!"));
-
-                }
-
-                // Validate the image file if it is provided in the request
-                if (cottageDTO.Image != null && !_imageService.ValidateImage(cottageDTO.Image))
-                {
-                    return BadRequest(ApiResponse<object>.BadRequest("Invalid image file. Allowed formats: jpg, jpeg, png. Max size 5MB"));
-                }
-
-                // Get the existing cottage from the database
-                var existingCottage = await _db.Cottage.FirstOrDefaultAsync(v => v.Id == id);
-
-                // Check if the existing cottage is null
-                if (existingCottage == null)
-                {
-                    return NotFound(ApiResponse<object>.NotFound($"Cottage with ID {id} was not found!"));
-                }
-
-                // Check for duplicate cottage name (case-insensitive) excluding the current cottage being updated
-                var duplicateCottage = await _db.Cottage.FirstOrDefaultAsync(v => v.Name.ToLower() == cottageDTO.Name.ToLower() && v.Id != id);
-
-                // Check if a duplicate cottage exists
-                if (duplicateCottage != null)
-                {
-                    return Conflict(ApiResponse<object>.Conflict($"A Cottage with the name '{cottageDTO.Name}' already exists!!!"));
-
-                }
-
-                // Store the old image URL before updating the cottage
-                var oldImageUrl = existingCottage.ImageUrl;
-
-                // Map the updated properties from the DTO to the existing cottage entity
-                _mapper.Map(cottageDTO, existingCottage);
-
-                // Update the UpdatedDate property to the current date and time
-                existingCottage.UpdatedDate = DateTime.UtcNow;
-
-                // If a new image is provided, upload it and update the ImageUrl property
-                if (cottageDTO.Image!= null)
-                {
-                    // Upload the new image and update the ImageUrl property of the existing cottage
-                    existingCottage.ImageUrl = await _imageService.UploadImageAsync(cottageDTO.Image);
-
-                    // Update the ImageUrl property of the DTO to reflect the new image URL
-                    cottageDTO.ImageUrl = existingCottage.ImageUrl;
-
-                    // Delete the old image if it exists and is different from the new image
-                    if (!string.IsNullOrEmpty(oldImageUrl) && oldImageUrl!= existingCottage.ImageUrl)
-                    {
-                        await _imageService.DeleteImageAsync(oldImageUrl); // Delete the old image from the image service
-                    }
-                }
-
-                // Save the changes to the database
-                await _db.SaveChangesAsync();
-
-                // Return the updated cottage with a 200 status code and a success message
-                var response = ApiResponse<CottageDTO>.Ok(_mapper.Map<CottageDTO>(cottageDTO), "Cottage updated successfully");
-
-                // Return the updated cottage with a 200 status code
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                var errorResponse = ApiResponse<object>.Error(500, "An error occurred while updating cottage", ex.Message);
-                return StatusCode(500, errorResponse);
-            }
-        }
-        */
-
         // Endpoint to delete Cottage 
         [HttpDelete("{id:int}")]
         //[Authorize(Roles = "Admin")] // Authorize attribute to restrict access to users with the"Admin" roles
@@ -889,7 +786,9 @@ namespace RoyalCottages_API.Controllers.v3
             try
             {
                 // Get the existing cottage from the database
-                var existingCottage = await _db.Cottage.FirstOrDefaultAsync(v => v.Id == id);
+                var existingCottage = await _db.Cottage
+                    .Include(c => c.Amenities)
+                    .FirstOrDefaultAsync(v => v.Id == id);
 
                 // Check if the existing cottage is null
                 if (existingCottage == null)
@@ -902,7 +801,13 @@ namespace RoyalCottages_API.Controllers.v3
                 {
                     await _imageService.DeleteImageAsync(existingCottage.ImageUrl);
                 }
-                
+
+                // Remove associated amenities.
+                if (existingCottage.Amenities != null &&
+                    existingCottage.Amenities.Any())
+                {
+                    _db.CottageAmenities.RemoveRange(existingCottage.Amenities);
+                }
 
                 // Remove the existing cottage from the database
                 _db.Cottage.Remove(existingCottage);
@@ -917,6 +822,47 @@ namespace RoyalCottages_API.Controllers.v3
             {
                 var errorResponse = ApiResponse<object>.Error(500, "An error occurred while deleting the cottage", ex.Message);
                 return StatusCode(500, errorResponse);
+            }
+        }
+
+        // Read and validate amenities submitted through multipart/form-data.
+        private static bool TryGetAmenities(
+            string? amenitiesJson,
+            out List<CottageAmenitiesCreateDTO> amenities)
+        {
+            // Initialize the amenities list to an empty list in case of failure
+            amenities = new List<CottageAmenitiesCreateDTO>();
+
+            try
+            {
+                // Deserialize the JSON string into a list of CottageAmenitiesCreateDTO objects.
+                amenities = JsonSerializer.Deserialize<List<CottageAmenitiesCreateDTO>>(
+                    string.IsNullOrWhiteSpace(amenitiesJson) ? "[]" : amenitiesJson,
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    }) ?? new List<CottageAmenitiesCreateDTO>();
+
+                // Every amenity must have a name.
+                if (amenities.Any(a => string.IsNullOrWhiteSpace(a.Name)))
+                {
+                    return false;
+                }
+
+                // Trim names and descriptions.
+                foreach (var amenity in amenities)
+                {
+                    amenity.Name = amenity.Name.Trim();
+                    amenity.Description = string.IsNullOrWhiteSpace(amenity.Description)
+                        ? null
+                        : amenity.Description.Trim();
+                }
+
+                return true;
+            }
+            catch (JsonException)
+            {
+                return false;
             }
         }
 

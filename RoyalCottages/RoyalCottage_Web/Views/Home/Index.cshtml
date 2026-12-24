@@ -304,11 +304,11 @@
                                         <span class="rc-home-gallery-total">@galleryImages.Count</span>
                                     </div>
 
-                                    <!-- Scroll Hint -->
+                                    <!-- Scroll Hint
                                     <div class="rc-home-gallery-hint">
                                         <i class="bi bi-arrow-left-right"></i>
                                         Browse photos
-                                    </div>
+                                    </div> -->
                                 }
                             }
                             else
@@ -394,18 +394,14 @@
                             </div>
 
 
-                            <!-- Contact Button -->
-                            <div class="rc-cottage-footer">
-
-                                <a href="#"
-                                   class="rc-btn-cottage">
-
-                                    <span>Enquire Now</span>
-                                    <i class="bi bi-arrow-up-right"></i>
-
-                                </a>
-
-                            </div>
+                            <!-- Details Button -->
+                            <a asp-controller="Cottage"
+                               asp-action="Details"
+                               asp-route-id="@cottage.Id"
+                               class="rc-enquire-btn">
+                                View Cottage Details
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
 
                         </div>
 

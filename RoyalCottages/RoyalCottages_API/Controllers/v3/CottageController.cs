@@ -47,10 +47,10 @@ namespace RoyalCottages_API.Controllers.v3
             [FromQuery] string? sortBy, // Accept sortBy as a query parameter for sorting the cottages
             [FromQuery] string? sortOrder = "asc",
             [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 20) // Accept page and pageSize as query parameters for pagination
+            [FromQuery] int pageSize = 30) // Accept page and pageSize as query parameters for pagination
         {
             if (page < 1) page = 1; // Ensure that the page number is at least 1
-            if (pageSize < 1) pageSize = 20; // Ensure that the page size is at least 1
+            if (pageSize < 1) pageSize = 30; // Ensure that the page size is at least 1
             if (pageSize > 100) pageSize = 100; // Ensure that the page size does not exceed 100
 
             // Start building the query for cottages, including related images and amenities

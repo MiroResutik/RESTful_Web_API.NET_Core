@@ -49,6 +49,38 @@ namespace RoyalCottage_Web.Controllers
             return View(cottageList);
         }
 
+        // Display public Cottage Details page
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            if (id <= 0)
+            {
+                TempData["error"] = "Invalid cottage ID.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                // Call the service to get the specific cottage details and handle the response
+                var response = await _cottageService.GetAsync<ApiResponse<CottageDTO>>(id);
+
+                // Check if the response is successful and contains data
+                if (response != null && response.Success && response.Data != null)
+                {
+                    return View(response.Data);
+                }
+
+                TempData["error"] = response?.Message ?? "The requested cottage could not be found.";
+            }
+            catch (Exception)
+            {
+                TempData["error"] =
+                    "Unable to retrieve cottage details. Please try again.";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
         // Action method to display the Create Cottage form
         [Authorize(Roles = "Admin")] 
         public IActionResult Create()

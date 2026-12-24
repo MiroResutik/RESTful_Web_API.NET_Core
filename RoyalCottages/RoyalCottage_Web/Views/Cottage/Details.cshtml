@@ -1,0 +1,697 @@
+﻿@using RoyalCottage_DTO
+@model CottageDTO
+
+@{
+    ViewData["Title"] = $"{Model.Name} - RoyalCottage";
+
+    var galleryImages = Model.Images?
+        .Where(image => !string.IsNullOrWhiteSpace(image.ImageUrl))
+        .OrderBy(image => image.DisplayOrder)
+        .ToList() ?? new List<CottageImageDTO>();
+
+    
+    // Fixed display order for predefined cottage amenities.
+    var amenityOrder = new List<string>
+    {
+        "Wellness",
+        "Bedrooms",
+        "Bathrooms",
+        "Kitchen amenities",
+        "Type Coffee maker",
+        "Toilets",
+        "Heating",
+        "Kids equipment",
+        "Outside amenities",
+        "Activities",
+        "Pets allowed",
+        "Parking",
+        "WiFi",
+        "Mobile phone signal",
+        "Nearby convenience store",
+        "Nearby restaurant/pub",
+        "Fenced property",
+        "Recreation vouchers",
+        "Special amenity",
+        "Precise location"
+    };
+
+    // Sort predefined amenities by the fixed order.
+    // Custom amenities appear afterwards, alphabetically.
+    var amenities = Model.Amenities?
+        .Where(amenity => !string.IsNullOrWhiteSpace(amenity.Name))
+        .OrderBy(amenity =>
+        {
+            var index = amenityOrder.FindIndex(name =>
+                string.Equals(name, amenity.Name.Trim(),
+                    StringComparison.OrdinalIgnoreCase));
+
+            return index >= 0 ? index : int.MaxValue;
+        })
+        .ThenBy(amenity => amenity.Name)
+        .ToList() ?? new List<CottageAmenitiesDTO>();
+
+
+        
+    // Return a Bootstrap Icon for each predefined amenity.
+    string GetAmenityIcon(string name)
+    {
+        return name.Trim().ToLowerInvariant() switch
+        {
+            "wellness" => "bi-heart-pulse",
+            "bedrooms" => "bi-door-open",
+            "bathrooms" => "bi-droplet",
+            "kitchen amenities" => "bi-egg-fried",
+            "type coffee maker" => "bi-cup-hot",
+            "toilets" => "bi-universal-access",
+            "heating" => "bi-thermometer-half",
+            "kids equipment" => "bi-balloon",
+            "outside amenities" => "bi-tree",
+            "activities" => "bi-bicycle",
+            "pets allowed" => "bi-heart-fill",
+            "parking" => "bi-car-front",
+            "wifi" => "bi-wifi",
+            "mobile phone signal" => "bi-reception-4",
+            "nearby convenience store" => "bi-shop",
+            "nearby restaurant/pub" => "bi-cup-straw",
+            "fenced property" => "bi-shield-check",
+            "recreation vouchers" => "bi-ticket-perforated",
+            "special amenity" => "bi-stars",
+            "precise location" => "bi-geo-alt",
+            _ => "bi-stars"
+        };
+    }
+
+}
+
+<div class="rc-details-page">
+    <!-- FULL-SCREEN PHOTO VIEWER -->
+    <div class="rc-photo-lightbox"
+         id="rcPhotoLightbox"
+         aria-hidden="true">
+
+        <button type="button"
+                class="rc-lightbox-close"
+                id="rcLightboxClose"
+                aria-label="Close photo viewer">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+        <button type="button"
+                class="rc-lightbox-arrow rc-lightbox-prev"
+                id="rcLightboxPrevious"
+                aria-label="Previous photograph">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <div class="rc-lightbox-content"
+             role="dialog"
+             aria-modal="true"
+             aria-label="Cottage photographs">
+
+            <img id="rcLightboxImage" src="" alt="" />
+
+            <div class="rc-lightbox-caption">
+                <span>@Model.Name</span>
+                <span id="rcLightboxCounter"></span>
+            </div>
+
+        </div>
+
+        <button type="button"
+                class="rc-lightbox-arrow rc-lightbox-next"
+                id="rcLightboxNext"
+                aria-label="Next photograph">
+            <i class="bi bi-chevron-right"></i>
+        </button>
+
+    </div>
+    <!-- 1. PAGE HEADER -->
+    <section class="rc-details-header">
+        <div class="container">
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="rc-back-link">
+                <i class="bi bi-arrow-left"></i>
+                Back to cottages
+            </a>
+
+            <span class="rc-details-eyebrow">ROYAL COTTAGE COLLECTION</span>
+            <h1>@Model.Name</h1>
+            <p>Discover your own peaceful escape and enjoy a little time away from everyday distractions.</p>
+        </div>
+    </section>
+
+    
+
+
+    <!-- 2. PREMIUM COTTAGE PHOTO GALLERY -->
+    <section class="container rc-details-section">
+
+        @{
+            var photoUrls = galleryImages
+                .Select(image => SD.GetImageUrl(image.ImageUrl))
+                .Where(url => !string.IsNullOrWhiteSpace(url))
+                .ToList();
+
+            if (!photoUrls.Any() && !string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                photoUrls.Add(SD.GetImageUrl(Model.ImageUrl));
+            }
+        }
+
+        @if (photoUrls.Any())
+        {
+            <div class="rc-photo-gallery" id="rcPhotoGallery">
+
+                <!-- PRIMARY IMAGE -->
+                <div class="rc-gallery-main">
+
+                    <img id="rcGalleryMainImage"
+                         src="@photoUrls[0]"
+                         alt="@Model.Name"
+                         loading="eager" />
+
+                    <button type="button"
+                            class="rc-gallery-main-open"
+                            id="rcGalleryOpen"
+                            aria-label="Open full-size photographs">
+                        <i class="bi bi-arrows-fullscreen"></i>
+                    </button>
+
+                    @if (photoUrls.Count > 1)
+                    {
+                        <button type="button"
+                                class="rc-gallery-nav rc-gallery-main-prev"
+                                id="rcGalleryPrevious"
+                                aria-label="Previous photograph">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+
+                        <button type="button"
+                                class="rc-gallery-nav rc-gallery-main-next"
+                                id="rcGalleryNext"
+                                aria-label="Next photograph">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    }
+
+                </div>
+
+                <!-- RIGHT HAND IMAGE GRID -->
+                <div class="rc-gallery-side" id="rcGallerySide">
+
+                    @for (var i = 1; i < Math.Min(photoUrls.Count, 5); i++)
+                    {
+                        <button type="button"
+                                class="rc-gallery-side-image"
+                                data-gallery-index="@i"
+                                aria-label="View photograph @(i + 1)">
+
+                            <img src="@photoUrls[i]"
+                                 alt="@Model.Name photograph @(i + 1)"
+                                 loading="lazy" />
+
+                        </button>
+                    }
+
+                </div>
+
+                <!-- IMAGE COUNT -->
+                @if (photoUrls.Count > 1)
+                {
+                    <button type="button"
+                            class="rc-gallery-all-photos"
+                            id="rcGalleryAllPhotos">
+                        <i class="bi bi-images"></i>
+                        View all @photoUrls.Count photos
+                    </button>
+                }
+
+                <!-- IMAGE DATA FOR JAVASCRIPT -->
+                <div id="rcGalleryImageData" hidden>
+                    @foreach (var url in photoUrls)
+                    {
+                        <span data-image-url="@url"
+                              data-image-alt="@Model.Name photograph"></span>
+                    }
+                </div>
+
+            </div>
+        }
+        else
+        {
+            <div class="rc-details-image-placeholder">
+                <i class="bi bi-house-heart"></i>
+                <span>No photographs available</span>
+            </div>
+        }
+
+    </section>
+    
+    <!-- 3. COTTAGE INFORMATION -->
+    <section class="container rc-details-information">
+
+        <div class="row g-4">
+
+            <!-- LEFT: DESCRIPTION AND AMENITIES -->
+            <div class="col-lg-8">
+
+                <!-- COTTAGE OVERVIEW -->
+                <div class="rc-details-card">
+
+                    <span class="rc-details-card-label">ABOUT THIS COTTAGE</span>
+
+                    <h2>@Model.Name</h2>
+
+                    
+                    <div class="rc-description-wrapper">
+
+                        <p class="rc-details-description rc-description-collapsed"
+                           id="cottageDescription">
+                            @(!string.IsNullOrWhiteSpace(Model.Details)
+                                ? Model.Details
+                                : "More information about this cottage will be available soon.")
+                        </p>
+
+                        <button type="button"
+                                class="rc-description-toggle"
+                                id="descriptionToggle"
+                                aria-expanded="false"
+                                aria-controls="cottageDescription"
+                                hidden>
+                            Read more
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+
+                    </div>
+
+
+                    <div class="rc-details-features">
+
+                        <div class="rc-details-feature">
+                            <i class="bi bi-people"></i>
+                            <div>
+                                <strong>@Model.Occupancy</strong>
+                                <span>Maximum guests</span>
+                            </div>
+                        </div>
+
+                        <div class="rc-details-feature">
+                            <i class="bi bi-rulers"></i>
+                            <div>
+                                <strong>@Model.SqMeters m²</strong>
+                                <span>Property size</span>
+                            </div>
+                        </div>
+                        <!-- COTTAGE Photographs
+                        <div class="rc-details-feature">
+                            <i class="bi bi-images"></i>
+                            <div>
+                                <strong>@photoUrls.Count</strong>
+                                <span>Photographs</span>
+                            </div>
+                        </div>
+                        -->
+                    </div>
+
+                </div>
+
+                <!-- COTTAGE AMENITIES -->
+                <div class="rc-details-card rc-amenities-card">
+
+                    <span class="rc-details-card-label">COMFORT & FACILITIES</span>
+
+                    <h2>Cottage Amenities</h2>
+
+                    @if (amenities.Any())
+                    {
+                        <div class="rc-amenities-grid">
+
+                            @foreach (var amenity in amenities)
+                            {
+                                <div class="rc-amenity-item">
+
+                                    <div class="rc-amenity-icon">
+                                        <i class="@GetAmenityIcon(amenity.Name)"></i>
+                                    </div>
+
+                                    <div class="rc-amenity-content">
+
+                                        <h3>@amenity.Name</h3>
+
+                                        @if (!string.IsNullOrWhiteSpace(amenity.Description))
+                                        {
+                                            <p>@amenity.Description</p>
+                                        }
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="rc-no-amenities">
+                            Cottage amenities will be added soon.
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT: PRICE AND ENQUIRY -->
+            <div class="col-lg-4">
+
+                <aside class="rc-details-booking-card">
+
+                    <span class="rc-details-card-label">YOUR COTTAGE ESCAPE</span>
+
+                    <div class="rc-details-price">
+                        £@Model.Rate.ToString("N2")
+                        <span>/ night</span>
+                    </div>
+
+                    <p class="rc-details-price-note">
+                        Enjoy comfort, tranquillity and time to reconnect.
+                    </p>
+
+                    <div class="rc-booking-divider"></div>
+
+                    <div class="rc-booking-info">
+                        <span>
+                            <i class="bi bi-people"></i>
+                            Guests
+                        </span>
+                        <strong>Up to @Model.Occupancy</strong>
+                    </div>
+
+                    <div class="rc-booking-info">
+                        <span>
+                            <i class="bi bi-house"></i>
+                            Property size
+                        </span>
+                        <strong>@Model.SqMeters m²</strong>
+                    </div>
+
+                    <div class="rc-booking-divider"></div>
+
+                    <a href="mailto:mirecr@seznam.cz?subject=@Uri.EscapeDataString($"Enquiry about {Model.Name}")"
+                       class="rc-details-enquire-btn">
+
+                        <i class="bi bi-envelope"></i>
+                        Enquire About This Cottage
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    <p class="rc-booking-small-print">
+                        Contact us to discuss your stay and availability.
+                    </p>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- 6. DIGITAL DETOX MESSAGE -->
+    <section class="rc-details-detox">
+        <div class="container text-center">
+            <i class="bi bi-tree"></i>
+            <span>THE ROYALCOTTAGE EXPERIENCE</span>
+            <h2>Switch Off. Slow Down. Reconnect.</h2>
+            <p>
+                Leave the everyday distractions behind and enjoy the simple
+                pleasures of a peaceful cottage escape.
+            </p>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const gallery = document.getElementById("rcPhotoGallery");
+            if (!gallery) return;
+
+            const imageData = Array.from(
+                document.querySelectorAll("#rcGalleryImageData span")
+            );
+
+            const photos = imageData.map(item => ({
+                src: item.dataset.imageUrl,
+                alt: item.dataset.imageAlt
+            }));
+
+            if (!photos.length) return;
+
+            const mainImage = document.getElementById("rcGalleryMainImage");
+            const sideGallery = document.getElementById("rcGallerySide");
+
+            const previousButton = document.getElementById("rcGalleryPrevious");
+            const nextButton = document.getElementById("rcGalleryNext");
+            const openButton = document.getElementById("rcGalleryOpen");
+            const allPhotosButton = document.getElementById("rcGalleryAllPhotos");
+
+            const lightbox = document.getElementById("rcPhotoLightbox");
+            const lightboxImage = document.getElementById("rcLightboxImage");
+            const lightboxCounter = document.getElementById("rcLightboxCounter");
+
+            const lightboxClose = document.getElementById("rcLightboxClose");
+            const lightboxPrevious = document.getElementById("rcLightboxPrevious");
+            const lightboxNext = document.getElementById("rcLightboxNext");
+
+            let currentIndex = 0;
+            let lightboxIndex = 0;
+            let previouslyFocusedElement = null;
+
+            // Change the main image and update the four side images.
+            function showGalleryImage(index) {
+
+                currentIndex = (index + photos.length) % photos.length;
+
+                mainImage.src = photos[currentIndex].src;
+                mainImage.alt = photos[currentIndex].alt;
+
+                sideGallery.innerHTML = "";
+
+                if (photos.length <= 1) return;
+
+                // Show the next four images, wrapping around the gallery.
+                const numberOfSideImages = Math.min(4, photos.length - 1);
+
+                for (let i = 1; i <= numberOfSideImages; i++) {
+
+                    const imageIndex = (currentIndex + i) % photos.length;
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "rc-gallery-side-image";
+                    button.dataset.galleryIndex = imageIndex;
+                    button.setAttribute("aria-label", `View photograph ${imageIndex + 1}`);
+
+                    const image = document.createElement("img");
+                    image.src = photos[imageIndex].src;
+                    image.alt = photos[imageIndex].alt;
+                    image.loading = "lazy";
+
+                    button.appendChild(image);
+
+                    button.addEventListener("click", function () {
+                        showGalleryImage(imageIndex);
+                    });
+
+                    sideGallery.appendChild(button);
+                }
+            }
+
+            // Main gallery navigation.
+            previousButton?.addEventListener("click", function () {
+                showGalleryImage(currentIndex - 1);
+            });
+
+            nextButton?.addEventListener("click", function () {
+                showGalleryImage(currentIndex + 1);
+            });
+
+            // Full-screen viewer.
+            function renderLightbox() {
+
+                lightboxImage.src = photos[lightboxIndex].src;
+                lightboxImage.alt = photos[lightboxIndex].alt;
+
+                lightboxCounter.textContent =
+                    `${lightboxIndex + 1} / ${photos.length}`;
+
+                const multiple = photos.length > 1;
+
+                lightboxPrevious.hidden = !multiple;
+                lightboxNext.hidden = !multiple;
+            }
+
+            function openLightbox() {
+
+                previouslyFocusedElement = document.activeElement;
+                lightboxIndex = currentIndex;
+
+                renderLightbox();
+
+                lightbox.classList.add("is-open");
+                lightbox.setAttribute("aria-hidden", "false");
+
+                document.body.classList.add("rc-lightbox-open");
+
+                lightboxClose.focus();
+            }
+
+            function closeLightbox() {
+
+                lightbox.classList.remove("is-open");
+                lightbox.setAttribute("aria-hidden", "true");
+
+                document.body.classList.remove("rc-lightbox-open");
+
+                lightboxImage.src = "";
+
+                previouslyFocusedElement?.focus();
+            }
+
+            function showLightboxPrevious() {
+
+                if (photos.length <= 1) return;
+
+                lightboxIndex =
+                    (lightboxIndex - 1 + photos.length) % photos.length;
+
+                renderLightbox();
+            }
+
+            function showLightboxNext() {
+
+                if (photos.length <= 1) return;
+
+                lightboxIndex =
+                    (lightboxIndex + 1) % photos.length;
+
+                renderLightbox();
+            }
+
+            mainImage.addEventListener("click", openLightbox);
+            openButton?.addEventListener("click", openLightbox);
+            allPhotosButton?.addEventListener("click", openLightbox);
+
+            lightboxClose.addEventListener("click", closeLightbox);
+            lightboxPrevious.addEventListener("click", showLightboxPrevious);
+            lightboxNext.addEventListener("click", showLightboxNext);
+
+            // Close when clicking the dark background.
+            lightbox.addEventListener("click", function (event) {
+                if (event.target === lightbox) {
+                    closeLightbox();
+                }
+            });
+
+            // Keyboard navigation.
+            document.addEventListener("keydown", function (event) {
+
+                if (!lightbox.classList.contains("is-open")) {
+
+                    if (event.target.closest?.("#rcPhotoGallery")) {
+                        if (event.key === "ArrowLeft") {
+                            event.preventDefault();
+                            showGalleryImage(currentIndex - 1);
+                        }
+
+                        if (event.key === "ArrowRight") {
+                            event.preventDefault();
+                            showGalleryImage(currentIndex + 1);
+                        }
+                    }
+
+                    return;
+                }
+
+                if (event.key === "Escape") {
+                    closeLightbox();
+                }
+
+                if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    showLightboxPrevious();
+                }
+
+                if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    showLightboxNext();
+                }
+            });
+
+            // Initial gallery.
+            showGalleryImage(0);
+
+            // COTTAGE DESCRIPTION - READ MORE / LESS
+
+            const description = document.getElementById("cottageDescription");
+            const descriptionToggle = document.getElementById("descriptionToggle");
+
+            if (description && descriptionToggle) {
+
+                // Show the button only when the description exceeds four lines.
+                function checkDescriptionHeight() {
+
+                    description.classList.add("rc-description-collapsed");
+                    description.classList.remove("rc-description-expanded");
+
+                    descriptionToggle.hidden =
+                        description.scrollHeight <= description.clientHeight + 2;
+
+                    descriptionToggle.innerHTML =
+                        'Read more <i class="bi bi-chevron-down"></i>';
+
+                    descriptionToggle.setAttribute("aria-expanded", "false");
+                }
+
+                descriptionToggle.addEventListener("click", function () {
+
+                    const expanded =
+                        descriptionToggle.getAttribute("aria-expanded") === "true";
+
+                    if (expanded) {
+
+                        description.classList.remove("rc-description-expanded");
+                        description.classList.add("rc-description-collapsed");
+
+                        descriptionToggle.innerHTML =
+                            'Read more <i class="bi bi-chevron-down"></i>';
+
+                        descriptionToggle.setAttribute("aria-expanded", "false");
+
+                    } else {
+
+                        description.classList.remove("rc-description-collapsed");
+                        description.classList.add("rc-description-expanded");
+
+                        descriptionToggle.innerHTML =
+                            'Read less <i class="bi bi-chevron-up"></i>';
+
+                        descriptionToggle.setAttribute("aria-expanded", "true");
+                    }
+                });
+
+                checkDescriptionHeight();
+
+                window.addEventListener("resize", checkDescriptionHeight);
+            }
+
+
+        });
+    </script>
+}

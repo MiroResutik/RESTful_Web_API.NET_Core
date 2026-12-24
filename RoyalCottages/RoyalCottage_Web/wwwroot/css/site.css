@@ -5128,3 +5128,961 @@ textarea.form-control {
 /* =========================================
    COTTAGE AMENITIES            END
 ========================================= */
+
+/* =========================================
+   ROYAL COTTAGE DETAILS PAGE       START
+========================================= */
+
+.rc-details-page {
+    background: #f7f9fc;
+    color: #243447;
+}
+
+.rc-details-header {
+    background: linear-gradient(135deg, #102b46, #1d5365);
+    color: #fff;
+    padding: 55px 0 65px;
+}
+
+.rc-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #d4e8ec;
+    text-decoration: none;
+    margin-bottom: 35px;
+    transition: .2s ease;
+}
+
+    .rc-back-link:hover {
+        color: #fff;
+        transform: translateX(-3px);
+    }
+
+.rc-details-eyebrow,
+.rc-details-card-label {
+    display: block;
+    color: #4d9d9b;
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.rc-details-header .rc-details-eyebrow {
+    color: #a9d9d5;
+}
+
+.rc-details-header h1 {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.rc-details-header p {
+    max-width: 650px;
+    color: #dce8ed;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.rc-details-section {
+    padding-top: 45px;
+    padding-bottom: 75px;
+}
+
+/* PHOTO GALLERY */
+
+.rc-details-gallery {
+    overflow: hidden;
+    border-radius: 18px;
+    background: #e9eef3;
+}
+
+.rc-details-gallery-track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: #4d8589 #e1e9ed;
+    padding: 12px;
+}
+
+.rc-details-gallery-slide {
+    flex: 0 0 75%;
+    height: 430px;
+    overflow: hidden;
+    border-radius: 12px;
+    scroll-snap-align: start;
+}
+
+    .rc-details-gallery-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform .4s ease;
+    }
+
+    .rc-details-gallery-slide:hover img {
+        transform: scale(1.035);
+    }
+
+.rc-details-gallery-single {
+    width: 100%;
+    height: 430px;
+}
+
+.rc-details-gallery-hint {
+    padding: 0 18px 14px;
+    color: #607384;
+    font-size: .85rem;
+}
+
+    .rc-details-gallery-hint i {
+        margin-right: 7px;
+    }
+
+.rc-details-image-placeholder {
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #728496;
+    gap: 12px;
+}
+
+    .rc-details-image-placeholder i {
+        font-size: 3rem;
+    }
+
+/* CONTENT CARDS */
+
+.rc-details-card {
+    background: #fff;
+    border: 1px solid #e7edf2;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(24, 48, 70, .045);
+}
+
+    .rc-details-card h2 {
+        color: #17344d;
+        font-size: 1.65rem;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+.rc-details-description {
+    color: #657587;
+    font-size: 1rem;
+    line-height: 1.9;
+    white-space: pre-line;
+}
+
+/* PROPERTY FEATURES */
+
+.rc-details-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    border-top: 1px solid #e9eef2;
+    padding-top: 24px;
+    margin-top: 25px;
+}
+
+.rc-details-feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+    .rc-details-feature > i {
+        color: #398b89;
+        font-size: 1.7rem;
+    }
+
+    .rc-details-feature strong,
+    .rc-details-feature span {
+        display: block;
+    }
+
+    .rc-details-feature strong {
+        color: #17344d;
+        font-size: 1rem;
+    }
+
+    .rc-details-feature span {
+        color: #82909d;
+        font-size: .8rem;
+    }
+
+/* AMENITIES */
+
+.rc-amenities-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+.rc-amenity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.rc-amenity-icon {
+    color: #398b89;
+    font-size: 1.35rem;
+    padding-top: 2px;
+}
+
+.rc-amenity-content h3 {
+    color: #263f55;
+    font-size: .98rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.rc-amenity-content p {
+    color: #758493;
+    font-size: .88rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.rc-no-amenities {
+    color: #82909d;
+    margin: 15px 0 0;
+}
+
+/* PRICE AND ENQUIRY CARD */
+
+.rc-details-booking-card {
+    position: sticky;
+    top: 25px;
+    background: #fff;
+    border: 1px solid #e7edf2;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 8px 25px rgba(24, 48, 70, .06);
+}
+
+.rc-details-price {
+    color: #173f59;
+    font-size: 2.3rem;
+    font-weight: 800;
+    margin-top: 15px;
+}
+
+    .rc-details-price span {
+        color: #83909c;
+        font-size: .95rem;
+        font-weight: 400;
+    }
+
+.rc-details-price-note {
+    color: #788795;
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+.rc-booking-divider {
+    height: 1px;
+    background: #e9eef2;
+    margin: 22px 0;
+}
+
+.rc-booking-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 15px 0;
+    font-size: .9rem;
+}
+
+    .rc-booking-info span {
+        color: #778695;
+    }
+
+    .rc-booking-info i {
+        color: #398b89;
+        margin-right: 7px;
+    }
+
+    .rc-booking-info strong {
+        color: #263f55;
+    }
+
+.rc-details-enquire-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: #1d6470;
+    color: #fff;
+    padding: 15px 17px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: .25s ease;
+}
+
+    .rc-details-enquire-btn:hover {
+        background: #143f54;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+.rc-booking-small-print {
+    color: #8a96a1;
+    text-align: center;
+    font-size: .78rem;
+    margin: 16px 0 0;
+}
+
+/* DIGITAL DETOX */
+
+.rc-details-detox {
+    background: #eaf2f0;
+    padding: 65px 0;
+}
+
+    .rc-details-detox > .container > i {
+        display: block;
+        color: #398b89;
+        font-size: 2.3rem;
+        margin-bottom: 15px;
+    }
+
+    .rc-details-detox span {
+        color: #398b89;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    .rc-details-detox h2 {
+        color: #173f50;
+        font-weight: 700;
+        margin: 12px 0;
+    }
+
+    .rc-details-detox p {
+        max-width: 650px;
+        color: #647a7e;
+        line-height: 1.8;
+        margin: 0 auto;
+    }
+
+/* RESPONSIVE */
+
+@media (max-width: 767px) {
+    .rc-details-header {
+        padding: 35px 0 45px;
+    }
+
+    .rc-details-section {
+        padding-top: 25px;
+        padding-bottom: 45px;
+    }
+
+    .rc-details-gallery-slide {
+        flex-basis: 90%;
+        height: 280px;
+    }
+
+    .rc-details-gallery-single {
+        height: 280px;
+    }
+
+    .rc-details-card {
+        padding: 22px;
+    }
+
+    .rc-amenities-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .rc-details-features {
+        gap: 20px;
+    }
+
+    .rc-details-booking-card {
+        position: static;
+    }
+}
+
+/* =========================================
+   COTTAGE DETAILS - COMPACT HEADER
+========================================= */
+
+.rc-details-header {
+    padding: 28px 0 32px;
+}
+
+    .rc-details-header .rc-back-link {
+        margin-bottom: 20px;
+    }
+
+    .rc-details-header h1 {
+        font-size: clamp(2rem, 4vw, 2.7rem);
+        margin-bottom: 8px;
+        line-height: 1.2;
+    }
+
+    .rc-details-header p {
+        margin-bottom: 0;
+        font-size: 0.95rem;
+    }
+
+@media (max-width: 767px) {
+    .rc-details-header {
+        padding: 22px 0 26px;
+    }
+
+        .rc-details-header .rc-back-link {
+            margin-bottom: 16px;
+        }
+
+        .rc-details-header h1 {
+            font-size: 2rem;
+        }
+}
+
+/* =========================================
+   ROYAL COTTAGE - PREMIUM PHOTO GALLERY
+========================================= */
+
+.rc-photo-gallery {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    height: 390px;
+    overflow: hidden;
+    border-radius: 13px;
+    background: #e9eef2;
+}
+
+/* LEFT PRIMARY IMAGE */
+
+.rc-gallery-main {
+    position: relative;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.rc-gallery-main > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .4s ease;
+}
+
+.rc-gallery-main:hover > img {
+    transform: scale(1.025);
+}
+
+/* RIGHT IMAGE GRID */
+
+.rc-gallery-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.rc-gallery-side-image {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    background: #dce5e9;
+    cursor: pointer;
+}
+
+.rc-gallery-side-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .35s ease, opacity .35s ease;
+}
+
+.rc-gallery-side-image:hover img {
+    transform: scale(1.06);
+    opacity: .9;
+}
+
+/* NAVIGATION ARROWS */
+
+.rc-gallery-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .94);
+    color: #173f50;
+    font-size: 1.2rem;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .18);
+    transform: translateY(-50%);
+    transition: background .2s ease, transform .2s ease;
+}
+
+.rc-gallery-nav:hover {
+    background: #fff;
+    transform: translateY(-50%) scale(1.08);
+}
+
+.rc-gallery-main-prev {
+    left: 14px;
+}
+
+.rc-gallery-main-next {
+    right: 14px;
+}
+
+/* FULL-SIZE ICON */
+
+.rc-gallery-main-open {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .94);
+    color: #173f50;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.rc-gallery-main-open:hover {
+    background: #fff;
+    transform: scale(1.08);
+}
+
+/* VIEW ALL PHOTOS BUTTON */
+
+.rc-gallery-all-photos {
+    position: absolute;
+    right: 15px;
+    bottom: 15px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 17px;
+    border: 1px solid rgba(29, 100, 112, .25);
+    border-radius: 30px;
+    background: rgba(255, 255, 255, .96);
+    color: #174b55;
+    font-size: .85rem;
+    font-weight: 600;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .12);
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.rc-gallery-all-photos:hover {
+    background: #174b55;
+    color: #fff;
+}
+
+/* =========================================
+   FULL-SCREEN PHOTO VIEWER
+========================================= */
+
+.rc-photo-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 85px;
+    background: rgba(5, 13, 22, .96);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility .25s ease;
+}
+
+.rc-photo-lightbox.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+body.rc-lightbox-open {
+    overflow: hidden;
+}
+
+.rc-lightbox-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+}
+
+.rc-lightbox-content img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 145px);
+    object-fit: contain;
+    border-radius: 5px;
+    box-shadow: 0 10px 45px rgba(0, 0, 0, .35);
+}
+
+.rc-lightbox-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+    max-width: 1100px;
+    padding-top: 17px;
+    color: #fff;
+    font-size: .9rem;
+}
+
+.rc-lightbox-caption span:last-child {
+    color: #c4d3dc;
+}
+
+.rc-lightbox-close {
+    position: absolute;
+    top: 22px;
+    right: 25px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.rc-lightbox-close:hover {
+    background: rgba(255, 255, 255, .25);
+}
+
+.rc-lightbox-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: .2s ease;
+}
+
+.rc-lightbox-arrow:hover {
+    background: #fff;
+    color: #173f50;
+}
+
+.rc-lightbox-prev {
+    left: 20px;
+}
+
+.rc-lightbox-next {
+    right: 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 767px) {
+
+    .rc-photo-gallery {
+        grid-template-columns: 1fr;
+        grid-template-rows: 260px 105px;
+        height: 375px;
+        gap: 7px;
+    }
+
+    .rc-gallery-side {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: 1fr;
+        gap: 7px;
+        overflow: hidden;
+    }
+
+    .rc-gallery-nav {
+        width: 36px;
+        height: 36px;
+    }
+
+    .rc-gallery-all-photos {
+        right: 10px;
+        bottom: 115px;
+        padding: 8px 12px;
+        font-size: .75rem;
+    }
+
+    .rc-photo-lightbox {
+        padding: 60px 12px;
+    }
+
+    .rc-lightbox-prev {
+        left: 8px;
+    }
+
+    .rc-lightbox-next {
+        right: 8px;
+    }
+
+    .rc-lightbox-arrow {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+    }
+
+    .rc-lightbox-content img {
+        max-height: calc(100vh - 155px);
+    }
+}
+
+/* =========================================
+   ROYAL COTTAGE - PREMIUM PHOTO GALLERY END
+========================================= */
+
+/* DETAILS PAGE INFORMATION SPACING */
+
+.rc-details-information {
+    padding-top: 15px;
+    padding-bottom: 65px;
+}
+
+    .rc-details-information .rc-details-card {
+        margin-bottom: 25px;
+    }
+
+/* DETAILS PAGE INFORMATION SPACING     END*/
+
+/* =========================================
+   COTTAGE DESCRIPTION - READ MORE
+========================================= */
+
+.rc-description-wrapper {
+    margin-top: 20px;
+}
+
+.rc-details-description.rc-description-collapsed {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.rc-details-description.rc-description-expanded {
+    display: block;
+    overflow: visible;
+    margin-bottom: 8px;
+}
+
+.rc-description-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border: none;
+    background: transparent;
+    color: #398b89;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color .2s ease;
+}
+
+    .rc-description-toggle:hover {
+        color: #173f50;
+        text-decoration: underline;
+    }
+
+    .rc-description-toggle i {
+        transition: transform .2s ease;
+    }
+
+    .rc-description-toggle[aria-expanded="true"] i {
+        transform: rotate(180deg);
+    }
+
+    .rc-description-toggle[hidden] {
+        display: none;
+    }
+
+/* =========================================
+   COTTAGE DESCRIPTION - READ MORE  END
+========================================= */
+/* =========================================
+   ROYAL COTTAGE - LISTING DETAILS BUTTON
+========================================= */
+
+.rc-cottage-action {
+    min-width: 0;
+}
+
+.rc-enquire-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 17px;
+    background: linear-gradient(135deg, #1d6470, #287f80);
+    color: #fff !important;
+    border: 1px solid #1d6470;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-decoration: none !important;
+    box-shadow: 0 5px 14px rgba(29, 100, 112, 0.16);
+    transition: all 0.25s ease;
+}
+
+    .rc-enquire-btn:hover {
+        background: linear-gradient(135deg, #174b5b, #1d6470);
+        border-color: #174b5b;
+        color: #fff !important;
+        transform: translateY(-3px);
+        box-shadow: 0 9px 20px rgba(29, 100, 112, 0.25);
+    }
+
+    .rc-enquire-btn i:first-child {
+        font-size: 1rem;
+    }
+
+    .rc-enquire-btn i:last-child {
+        font-size: 1rem;
+        transition: transform 0.25s ease;
+    }
+
+    .rc-enquire-btn:hover i:last-child {
+        transform: translateX(5px);
+    }
+
+    .rc-enquire-btn:focus-visible {
+        outline: 3px solid #8ac9c4;
+        outline-offset: 3px;
+    }
+
+@media (max-width: 767px) {
+    .rc-enquire-btn {
+        min-height: 50px;
+        font-size: 0.9rem;
+    }
+}
+
+/* =========================================
+   ROYAL COTTAGE - LISTING DETAILS BUTTON END
+========================================= */
+
+/* =========================================
+   COTTAGE AMENITIES - INDIVIDUAL ICONS
+========================================= */
+
+.rc-amenities-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 35px;
+    row-gap: 22px;
+    margin-top: 25px;
+}
+
+.rc-amenity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.rc-amenity-icon {
+    flex: 0 0 25px;
+    width: 25px;
+    color: #a69a78;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.rc-amenity-content {
+    min-width: 0;
+}
+
+    .rc-amenity-content h3 {
+        color: #263f55;
+        font-size: .95rem;
+        font-weight: 700;
+        margin: 2px 0 5px;
+    }
+
+    .rc-amenity-content p {
+        color: #758493;
+        font-size: .88rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+@media (max-width: 767px) {
+    .rc-amenities-grid {
+        grid-template-columns: 1fr;
+        row-gap: 18px;
+    }
+}
+
+/* =========================================
+   COTTAGE AMENITIES - INDIVIDUAL ICONS     END
+========================================= */
+/* =========================================
+   ROYAL COTTAGE DETAILS PAGE   END
+========================================= */

@@ -1,46 +1,72 @@
 ﻿@using RoyalCottage_DTO
 @model IEnumerable<CottageDTO>
 
+
 @{
     ViewData["Title"] = "Cottage Management";
 
     var cottages = Model?.ToList() ?? new List<CottageDTO>();
 
-    // Summary statistics - all cottages
+    // Summary statistics - always calculated from all cottages.
     var totalCottages = cottages.Count;
     var startingRate = totalCottages > 0 ? cottages.Min(c => c.Rate) : 0;
     var maxOccupancy = totalCottages > 0 ? cottages.Max(c => c.Occupancy) : 0;
     var totalSqMeters = cottages.Sum(c => c.SqMeters);
 
-    // Pagination settings
-    const int pageSize = 10;
+    // Search
+    var searchTerm = Context.Request.Query["search"].ToString().Trim();
 
+    var filteredCottages = string.IsNullOrWhiteSpace(searchTerm)
+        ? cottages
+        : cottages.Where(c =>
+            (c.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (c.Details?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            c.Id.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            c.Rate.ToString("0.##").Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            c.Occupancy.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            c.SqMeters.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+          .ToList();
+
+    var filteredCount = filteredCottages.Count;
+
+    // Page size options
+    var allowedPageSizes = new[] { 5, 10, 25, 50 };
+
+    var requestedPageSize = 10;
+    int.TryParse(Context.Request.Query["pageSize"], out requestedPageSize);
+
+    var pageSize = allowedPageSizes.Contains(requestedPageSize)
+        ? requestedPageSize
+        : 10;
+
+    // Pagination
     var requestedPage = 1;
     int.TryParse(Context.Request.Query["page"], out requestedPage);
 
-    var totalPages = (int)Math.Ceiling(totalCottages / (double)pageSize);
+    var totalPages = (int)Math.Ceiling(filteredCount / (double)pageSize);
 
     var currentPage = totalPages > 0
         ? Math.Clamp(requestedPage, 1, totalPages)
         : 1;
 
-    var pagedCottages = cottages
+    var pagedCottages = filteredCottages
         .Skip((currentPage - 1) * pageSize)
         .Take(pageSize)
         .ToList();
 
-    // Pagination display - maximum 5 numbered links
+    // Maximum five numbered pagination links.
     var startPage = Math.Max(1, currentPage - 2);
     var endPage = Math.Min(totalPages, startPage + 4);
 
     startPage = Math.Max(1, endPage - 4);
 
-    var firstItem = totalCottages > 0
+    var firstItem = filteredCount > 0
         ? (currentPage - 1) * pageSize + 1
         : 0;
 
-    var lastItem = Math.Min(currentPage * pageSize, totalCottages);
+    var lastItem = Math.Min(currentPage * pageSize, filteredCount);
 }
+
 
 <div class="rc-admin-page">
 
@@ -231,10 +257,71 @@
                 </div>
 
                 <span class="rc-admin-count">
-                    @totalCottages @(totalCottages == 1 ? "Cottage" : "Cottages")
+                    @filteredCount @(filteredCount == 1 ? "Cottage" : "Cottages")
                 </span>
 
             </div>
+
+            
+            <!-- SEARCH AND PAGINATION CONTROLS -->
+            @if (cottages.Any())
+            {
+                <form method="get"
+                      asp-action="Index"
+                      class="rc-admin-table-toolbar"
+                      id="cottageSearchForm">
+
+                    <!-- LEFT: PAGE SIZE -->
+                    <div class="rc-admin-page-size">
+
+                        <label for="pageSize">Show</label>
+
+                        <select id="pageSize"
+                                name="pageSize"
+                                class="form-select">
+
+                            @foreach (var size in allowedPageSizes)
+                            {
+                                <option value="@size"
+                                        selected="@(pageSize == size)">
+                                    @size
+                                </option>
+                            }
+
+                        </select>
+
+                        <span>entries per page</span>
+
+                    </div>
+
+                    <!-- RIGHT: SEARCH -->
+                    <div class="rc-admin-search">
+
+                        <label for="cottageSearch">Search:</label>
+
+                        <div class="rc-admin-search-input">
+
+                            <i class="bi bi-search"></i>
+
+                            <input type="search"
+                                   id="cottageSearch"
+                                   name="search"
+                                   value="@searchTerm"
+                                   class="form-control"
+                                   placeholder="Search cottages..."
+                                   autocomplete="off" />
+
+                        </div>
+
+                    </div>
+
+                    <input type="hidden"
+                           name="page"
+                           id="searchPage"
+                           value="1" />
+
+                </form>
+            }
 
             @if (!cottages.Any())
             {
@@ -264,6 +351,32 @@
 
                 </div>
             }
+            
+            else if (!filteredCottages.Any())
+            {
+                <div class="rc-admin-search-empty">
+
+                    <div class="rc-admin-empty-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <h4>No Cottages Found</h4>
+
+                    <p>
+                        No cottages match
+                        "<strong>@searchTerm</strong>".
+                        Try another search term.
+                    </p>
+
+                    <a asp-action="Index"
+                       class="rc-admin-clear-search">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Clear Search
+                    </a>
+
+                </div>
+            }
+
             else
             {
                 <!-- COTTAGE TABLE -->
@@ -419,7 +532,7 @@
                         <i class="bi bi-info-circle me-1"></i>
 
                         Showing <strong>@firstItem–@lastItem</strong>
-                        of <strong>@totalCottages</strong> cottages
+                        of <strong>@filteredCount</strong> cottages
 
                     </div>
 
@@ -435,6 +548,8 @@
                                     <a class="page-link"
                                        asp-action="Index"
                                        asp-route-page="@(currentPage - 1)"
+                                       asp-route-search="@searchTerm"
+                                       asp-route-pageSize="@pageSize"
                                        aria-label="Previous">
 
                                         <i class="bi bi-chevron-left"></i>
@@ -532,3 +647,59 @@
     </div>
 
 </div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // AUTOMATIC COTTAGE SEARCH
+
+            const searchInput = document.getElementById("cottageSearch");
+            const searchForm = document.getElementById("cottageSearchForm");
+            const pageSizeSelect = document.getElementById("pageSize");
+            const searchPage = document.getElementById("searchPage");
+
+            let searchTimeout;
+
+            if (searchInput && searchForm) {
+
+                searchInput.addEventListener("input", function () {
+
+                    clearTimeout(searchTimeout);
+
+                    searchTimeout = setTimeout(function () {
+
+                        if (searchPage) {
+                            searchPage.value = "1";
+                        }
+
+                        searchForm.requestSubmit();
+
+                    }, 350);
+
+                });
+
+            }
+
+            // Change page size and return to page 1.
+            if (pageSizeSelect && searchForm) {
+
+                pageSizeSelect.addEventListener("change", function () {
+
+                    if (searchPage) {
+                        searchPage.value = "1";
+                    }
+
+                    searchForm.requestSubmit();
+
+                });
+
+            }
+
+
+        });
+    </script>
+}

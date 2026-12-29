@@ -1761,70 +1761,147 @@ body {
         font-size: 1.2rem;
     }
 }
-/* =========================================================
-   ROYAL COTTAGE - PAGINATION
-   ========================================================= */
 
-.rc-admin-pagination-info {
-    color: #64748b;
-    font-size: 0.82rem;
-}
+/* =========================================
+   COTTAGE MANAGEMENT - TABLE TOOLBAR
+========================================= */
 
-    .rc-admin-pagination-info strong {
-        color: #172554;
-    }
-
-.rc-admin-pagination {
-    gap: 5px;
+.rc-admin-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
+    gap: 18px;
+    padding: 18px 24px;
+    border-top: 1px solid #edf0f2;
+    border-bottom: 1px solid #edf0f2;
+    background: #fff;
 }
 
-    .rc-admin-pagination .page-link {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 36px;
-        height: 36px;
-        padding: 6px 11px;
-        border: 1px solid #e2e8f0;
-        border-radius: 7px !important;
-        background: #fff;
-        color: #334155;
-        font-size: 0.82rem;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.2s ease;
+/* PAGE SIZE - LEFT */
+
+.rc-admin-page-size {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #667482;
+    font-size: .85rem;
+}
+
+    .rc-admin-page-size select {
+        width: 68px;
+        min-height: 38px;
+        border: 1px solid #dce3e8;
+        border-radius: 7px;
+        color: #263f55;
+        background-color: #fff;
     }
 
-        .rc-admin-pagination .page-link:hover {
-            border-color: #14b8a6;
-            background: #ccfbf1;
-            color: #0f766e;
-        }
+/* SEARCH - RIGHT */
 
-    .rc-admin-pagination .page-item.active .page-link {
-        border-color: #1e3a8a;
-        background: linear-gradient(135deg, #172554, #2563eb);
-        color: #fff;
-        box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
-    }
+.rc-admin-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #667482;
+    font-size: .85rem;
+}
 
-    .rc-admin-pagination .page-item.disabled .page-link {
-        border-color: #e2e8f0;
-        background: #f8fafc;
-        color: #cbd5e1;
+.rc-admin-search-input {
+    position: relative;
+    width: 240px;
+}
+
+    .rc-admin-search-input i {
+        position: absolute;
+        top: 50%;
+        left: 13px;
+        color: #82909d;
+        transform: translateY(-50%);
         pointer-events: none;
     }
 
-@media (max-width: 767.98px) {
-    .rc-admin-list-footer {
-        align-items: center;
+    .rc-admin-search-input input {
+        width: 100%;
+        min-height: 38px;
+        padding: 8px 12px 8px 36px;
+        border: 1px solid #dce3e8;
+        border-radius: 7px;
+        font-size: .85rem;
     }
 
-    .rc-admin-pagination {
-        justify-content: center;
+        .rc-admin-search-input input:focus,
+        .rc-admin-page-size select:focus {
+            border-color: #398b89;
+            box-shadow: 0 0 0 3px rgba(57, 139, 137, .12);
+            outline: none;
+        }
+
+/* NO SEARCH RESULTS */
+
+.rc-admin-search-empty {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+    .rc-admin-search-empty .rc-admin-empty-icon {
+        color: #8a9a9f;
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+    }
+
+    .rc-admin-search-empty h4 {
+        color: #263f55;
+        font-weight: 700;
+    }
+
+    .rc-admin-search-empty p {
+        color: #788795;
+        margin: 10px 0 20px;
+    }
+
+.rc-admin-clear-search {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border-radius: 7px;
+    background: #1d6470;
+    color: #fff;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+    .rc-admin-clear-search:hover {
+        background: #174b5b;
+        color: #fff;
+    }
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .rc-admin-table-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 16px;
+    }
+
+    .rc-admin-page-size {
+        flex-wrap: wrap;
+    }
+
+    .rc-admin-search {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .rc-admin-search-input {
+        width: 100%;
     }
 }
+
 /* =========================================================
    ROYAL COTTAGE - COTTAGE MANAGEMENT INDEX      END
    ========================================================= */
